@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 (2026-12-15)
+
+- `AGENTS.md`: every task ends with one status, DONE (verify passes, with
+  evidence), BLOCKED (say what is needed from a human) or OUT OF BUDGET (say
+  what is left). Running out of time is never DONE. New rule 8.
+- `AGENTS.md`: if verify or CI fails the same way twice in a row, stop, don't
+  retry, and report the error and what was tried. New rule 9.
+- PR template: a Status section at the top for that one status.
+
 ## 1.0.1 (2026-12-15)
 
 - Fix: the guard workflow asked for `pull-requests: read`, more than the

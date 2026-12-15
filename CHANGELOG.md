@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.2.0 (2026-12-15)
+
+Fixes the weak spots found by a first end-to-end test in a sandbox repo.
+
+- Secret scan: an extra rule catches short or simple secrets assigned to names
+  like `API_KEY`, `SECRET`, `TOKEN` or `PASSWORD` (for example
+  `API_KEY="test-123-fake"`), which gitleaks's own rules skip. Placeholders
+  such as `"${API_KEY}"` are ignored. A repo's own `.gitleaks.toml` still wins.
+- Secret scan and guard: findings now show as warnings (errors in enforce mode)
+  on the PR's changed files, plus a summary on the check page, so warn mode no
+  longer hides them behind a green tick. Secret values are never printed.
+- Self-test: fails if a reusable workflow asks for more permissions than a
+  project's `harness.yml` grants (the 1.0.1 startup failure).
+- `harness-change` label: agents are told never to add it, and `gh label` and
+  `gh pr edit` now need a human yes. README states what is still open.
+- Guides: the first push to `main` is the human's, once; `copier copy` pins
+  `--vcs-ref v1`; start agents inside the project folder; plain words on what
+  is unprotected without GitHub Pro, also in `setup-github.sh`.
 ## 1.1.0 (2026-12-15)
 
 - `AGENTS.md`: every task ends with one status, DONE (verify passes, with

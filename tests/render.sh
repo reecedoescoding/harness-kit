@@ -36,6 +36,7 @@ s = json.load(open(".claude/settings.json"))["permissions"]
 assert "Bash(git push --force *)" in s["deny"], s["deny"]
 assert "Read(./.env)" in s["deny"]
 assert "Edit(./.github/**)" in s["ask"]
+assert "Bash(gh pr edit *)" in s["ask"] and "Bash(gh label *)" in s["ask"]
 PY
   fi
   if [[ -f .codex/rules/harness.rules ]]; then
@@ -80,4 +81,49 @@ grep -q 'branches: \[trunk\]' "$OUT/rust/.github/workflows/harness.yml" || fail 
 
 echo "=== kit workflows"
 actionlint .github/workflows/*.yml
+
+# GitHub refuses to start a run ("startup failure") when a reusable workflow
+# asks for a permission the calling harness.yml does not grant.
+echo "=== reusable workflow permissions"
+name=permissions
+python3 -I - "$OUT/defaults/.github/workflows/harness.yml" \
+  .github/workflows/verify.yml .github/workflows/guard.yml .github/workflows/secret-scan.yml <<'PY' \
+  || fail "a reusable workflow asks for more than harness.yml grants"
+import re, sys
+
+LEVEL = {"none": 0, "read": 1, "write": 2}
+
+def permissions(path):
+    """Every scope: level pair in any `permissions:` block, at any indent."""
+    found, block_indent = {}, None
+    for line in open(path):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip())
+        if block_indent is not None:
+            if indent > block_indent:
+                m = re.match(r"\s*([\w-]+):\s*(\w+)", line)
+                if m:
+                    scope, level = m.groups()
+                    found[scope] = max(found.get(scope, 0), LEVEL[level])
+                continue
+            block_indent = None
+        m = re.match(r"(\s*)permissions:\s*(\S*)", line)
+        if m:
+            if m.group(2):
+                sys.exit(f"{path}: use a permissions block, not '{m.group(2)}'")
+            block_indent = len(m.group(1))
+    return found
+
+caller_path, *callees = sys.argv[1:]
+granted = permissions(caller_path)
+bad = False
+for path in callees:
+    for scope, level in permissions(path).items():
+        if granted.get(scope, 0) < level:
+            print(f"{path} needs {scope}: {[k for k, v in LEVEL.items() if v == level][0]}, "
+                  f"but harness.yml grants {granted.get(scope, 0) and 'read' or 'nothing'} for it")
+            bad = True
+sys.exit(1 if bad else 0)
+PY
 echo "All template checks passed."

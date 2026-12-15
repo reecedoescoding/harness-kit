@@ -43,6 +43,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
           LABEL: ${{ inputs.label }}
+          MODE: ${{ inputs.mode }}
         shell: python3 {0}
         run: |
           import fnmatch, json, os, subprocess, sys
@@ -72,9 +73,19 @@ jobs:
 
           label = os.environ["LABEL"]
           listing = "\n".join(f"  - {f}" for f in hits)
-          if label in json.loads(os.environ["LABELS"] or "[]"):
+          approved = label in json.loads(os.environ["LABELS"] or "[]")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              state = f"approved by the `{label}` label" if approved else f"**not approved**: no `{label}` label"
+              out.write(f"### Protected files changed, {state}\n\n")
+              out.write("".join(f"- `{f}`\n" for f in hits))
+          if approved:
               print(f"Protected paths changed, approved by the '{label}' label:\n{listing}")
               sys.exit(0)
+          # One note per file, shown on that file in the PR's "Files changed" view.
+          level = "error" if os.environ["MODE"] == "enforce" else "warning"
+          for f in hits:
+              print(f"::{level} file={f},title=Protected file::This PR changes a protected file. "
+                    f"If that is intended, a human (not an agent) adds the '{label}' label.")
           print(f"::error::This PR changes protected paths. If that is intended, a human adds the '{label}' label.")
           print(listing)
           sys.exit(1)

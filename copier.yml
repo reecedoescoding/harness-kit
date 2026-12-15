@@ -110,7 +110,7 @@ kit_repo:
 
 kit_ref:
   type: str
-  help: Kit version the CI workflows pin to (a major tag such as v1 gets fixes automatically)
+  help: Kit version the CI workflows pin to (the v1 branch gets fixes automatically; a tag such as v1.2.0 stays put)
   default: v1
 
 # ------------------------------------------------- kit policy (not questions)

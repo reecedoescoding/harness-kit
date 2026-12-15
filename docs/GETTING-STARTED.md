@@ -24,12 +24,14 @@ Replace `my-app` with your project's name.
 ```bash
 gh repo create my-app --private --clone      # a new, empty GitHub repo
 cd my-app
-copier copy --vcs-ref v1 gh:reecedoescoding/harness-kit .  # answer the questions
+copier copy gh:reecedoescoding/harness-kit .  # answer the questions
 ```
 
-`--vcs-ref v1` picks the kit version. `v1` always means the newest v1 release,
-so you get fixes but never a breaking change. Use an exact version such as
-`v1.0.1` to stay put; leave it out to get whatever is newest.
+Copier takes the newest kit release and writes its exact version (such as
+`v1.2.1`) into `.copier-answers.yml`, so `copier update` later knows where you
+started. To choose an older release, add `--vcs-ref v1.2.0` with an exact
+version. Never use plain `v1` there: it is a branch that moves with each
+release, so Copier loses track of your version.
 
 The questions, in plain words:
 
@@ -84,7 +86,7 @@ there; started anywhere else, it never sees them.
 ## Add the harness to a project you already have
 
 Same as above, but skip `gh repo create`: open the project's folder and run
-`copier copy --vcs-ref v1 gh:reecedoescoding/harness-kit .` there. Copier asks before it
+`copier copy gh:reecedoescoding/harness-kit .` there. Copier asks before it
 overwrites any file that already exists. Keep the checks in `warn` mode for a
 week, so nothing that already works gets blocked.
 
@@ -95,6 +97,9 @@ Every month or so, in the project folder with no unsaved changes:
 ```bash
 copier update
 ```
+
+Run it inside your project's folder (the one with `.copier-answers.yml`).
+Anywhere else, Copier fails with "Template not found".
 
 Review what changed (your agent can explain the diff), then commit it on a
 branch and open a pull request like any other change.

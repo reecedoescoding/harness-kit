@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.1 (2026-12-15)
+
+- `v1` becomes a branch instead of a moving tag. Copier recorded the moving
+  `v1` tag as a project's version, so after `v1` moved, `copier update` saw
+  nothing to do. Projects need no change: `@v1` works for a branch too.
+- Guides: `copier copy` no longer passes `--vcs-ref v1` (Copier takes the
+  newest release and records its exact version); `copier update` must run in
+  the project folder; the release steps move the `v1` branch.
+- If a project's `.copier-answers.yml` says `_commit: v1`, set it to the exact
+  version it was made from (for example `v1.0.0`) before `copier update`.
+
 ## 1.2.0 (2026-12-15)
 
 Fixes the weak spots found by a first end-to-end test in a sandbox repo.

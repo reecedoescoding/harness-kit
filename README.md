@@ -19,6 +19,45 @@ The controls are **T0**: one agent plus a harness. Agent reviewers, parallel
 readers and orchestration (T1 and up) are deliberately left out until a pilot
 shows they earn their cost.
 
+## How it works
+
+### How the kit reaches a project
+
+```mermaid
+flowchart LR
+  subgraph KIT["harness-kit (this repo)"]
+    T["template/<br/>AGENTS.md, harness/verify.sh,<br/>agent permission files, PR template"]
+    W["Shared CI checks<br/>verify · harness-guard · gitleaks"]
+  end
+  subgraph PROJ["Your project"]
+    F["Harness files<br/>AGENTS.md, harness/, .claude/, .codex/<br/>.copier-answers.yml (exact kit version)"]
+    H[".github/workflows/harness.yml"]
+  end
+  T -- "copier copy, later copier update<br/>(new rules arrive when you update)" --> F
+  W -- "run on every PR: harness.yml calls them at @v1<br/>(a branch: fixes arrive automatically)" --> H
+```
+
+### The loop for every change
+
+```mermaid
+flowchart TD
+  A(["You describe an idea"]) --> B["Agent asks questions<br/>(grill-me skill)"]
+  B --> C["Agent writes a plan<br/>in docs/plans/"]
+  C --> D{"You approve<br/>the plan?"}
+  D -- "No, change it" --> C
+  D -- "Yes" --> E["Agent builds on its own branch<br/>tests first, runs harness/verify.sh"]
+  E --> V{"verify<br/>passes?"}
+  V -- "No, try a fix" --> E
+  V -- "Same failure twice" --> G(["Agent stops and reports<br/>BLOCKED or OUT OF BUDGET"])
+  V -- "Yes" --> P["Agent opens a pull request<br/>Status: DONE, with verify output"]
+  P --> CI["CI runs three checks<br/>verify · harness-guard · gitleaks"]
+  CI --> J{"Protected file<br/>changed?"}
+  J -- "Yes" --> K["You add the harness-change label,<br/>only if you meant it"]
+  J -- "No" --> L["You review the evidence"]
+  K --> L
+  L --> M(["You merge. Agents never do."])
+```
+
 ## What you get
 
 The kit has two halves:

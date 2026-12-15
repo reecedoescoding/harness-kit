@@ -1,5 +1,11 @@
 <!-- harness-kit PR template. Fill in every section; "n/a" is fine where true. -->
 
+## Status
+
+<!-- Exactly one: DONE (verify passes, evidence below), BLOCKED (say what you need from a human) or OUT OF BUDGET (time or cost limit reached, say what is left). Running out of time is never DONE. -->
+
+Status:
+
 ## What and why
 
 <!-- One or two sentences a non-programmer could follow. Link the plan in docs/plans/ if there is one. -->

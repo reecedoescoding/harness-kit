@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 (2026-12-15)
+
+- Fix: the guard workflow asked for `pull-requests: read`, more than the
+  project's `harness.yml` grants (`contents: read`), so GitHub refused to
+  start every harness run ("startup failure"). Guard only reads labels from
+  the event payload, so the extra permission is dropped.
+
 ## 1.0.0 (2026-12-15)
 
 First version: T0 controls only.

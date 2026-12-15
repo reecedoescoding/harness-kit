@@ -1,0 +1,181 @@
+# harness-kit: Copier template for the per-repo half of the agent harness.
+# The other half (CI) lives in .github/workflows/*.yml as reusable workflows.
+#
+#   copier copy gh:reecedoescoding/harness-kit .     # add the harness to a repo
+#   copier update                                    # pull a newer kit version
+
+_min_copier_version: "9.4.0"
+_subdirectory: template
+_answers_file: .copier-answers.yml
+# Keep the .claude/skills -> .agents/skills link a link.
+_preserve_symlinks: true
+
+# Files the project owns once created. `copier update` never overwrites them.
+_skip_if_exists:
+  - harness/verify.sh
+
+_message_after_copy: |
+  Harness added. Next steps:
+    1. Edit harness/verify.sh so it runs this repo's real lint and test commands.
+    2. Run: bash harness/verify.sh && bash harness/lint.sh
+    3. Commit, push, open a PR and check the three harness jobs run.
+    4. Run: bash harness/setup-github.sh   (branch protection, label, secret scanning)
+  After a week in warn mode, run `copier update` and set checks_mode to enforce.
+
+# ---------------------------------------------------------------- questions
+
+project_name:
+  type: str
+  help: Project name (used in AGENTS.md)
+  default: "{{ _folder_name }}"
+
+github_owner:
+  type: str
+  help: GitHub user or team that owns protected files (CODEOWNERS), without the @
+  default: reecedoescoding
+
+default_branch:
+  type: str
+  help: Branch that agents must never push to directly
+  default: main
+
+stack:
+  type: str
+  help: Main language. Sets the starting commands in harness/verify.sh (yours to edit after)
+  choices:
+    Node / TypeScript: node
+    Python: python
+    Go: go
+    Rust: rust
+    Other (fill in verify.sh yourself): other
+  default: other
+
+ci_setup:
+  type: str
+  help: Shell command CI runs before verify.sh (install dependencies). Leave blank for none
+  default: >-
+    {%- if stack == 'node' -%}npm ci
+    {%- elif stack == 'python' -%}python -m pip install -e '.[dev]'
+    {%- else -%}{%- endif -%}
+
+agents:
+  type: str
+  help: Which coding agents will work in this repo? (AGENTS.md is always the source of truth)
+  multiselect: true
+  choices:
+    Claude Code (CLAUDE.md pointer, .claude/settings.json): claude
+    Codex (reads AGENTS.md; .codex/rules): codex
+    Gemini CLI / Antigravity (GEMINI.md pointer): gemini
+    Cursor and others that read AGENTS.md (no extra files): other
+  default: [claude, codex]
+
+use_orca:
+  type: bool
+  help: Add Orca workspace files (orca.yaml, .worktreeinclude)?
+  default: true
+
+include_skills:
+  type: bool
+  help: >-
+    Add the starter skills (grill-me, writing-plans, tdd, diagnosing-bugs,
+    verification-before-completion, handoff, teach)?
+  default: true
+
+checks_mode:
+  type: str
+  help: >-
+    Guard and secret-scan checks: warn (report only, for the first week) or
+    enforce (fail the PR). verify.sh always enforces.
+  choices: [warn, enforce]
+  default: warn
+
+extra_protected_paths:
+  type: yaml
+  help: >-
+    Extra paths that need human sign-off, as a YAML list
+    (for example ["db/migrations/", "infra/"]). Use [] for none
+  default: []
+
+extra_deny_commands:
+  type: yaml
+  help: >-
+    Extra command prefixes agents must never run, as a YAML list
+    (for example ["fly deploy", "vercel --prod"]). Use [] for none
+  default: []
+
+kit_repo:
+  type: str
+  help: Where the reusable workflows live (owner/repo)
+  default: reecedoescoding/harness-kit
+
+kit_ref:
+  type: str
+  help: Kit version the CI workflows pin to (a major tag such as v1 gets fixes automatically)
+  default: v1
+
+# ------------------------------------------------- kit policy (not questions)
+# `when: false` keeps these out of the answers file, so every `copier update`
+# re-renders them from the kit. Change them here, in the kit, not per repo.
+
+kit_protected_paths:
+  type: yaml
+  when: false
+  default:
+    - .github/
+    - harness/
+    - AGENTS.md
+    - CLAUDE.md
+    - GEMINI.md
+    - .claude/
+    - .codex/
+    - .agents/
+    - orca.yaml
+    - .worktreeinclude
+    - .copier-answers.yml
+
+# Command prefixes no agent may run. Enforced again server-side by branch
+# protection; the agent rules are an early warning, not the only line.
+kit_deny_commands:
+  type: yaml
+  when: false
+  default:
+    - rm -rf
+    - rm -fr
+    - sudo
+    - git push --force
+    - git push -f
+    - git push --force-with-lease
+    - git filter-branch
+    - git filter-repo
+    - git push origin {{ default_branch }}
+    - gh pr merge
+    - gh repo delete
+    - gh secret
+    - gh api -X DELETE
+    - terraform destroy
+    - kubectl delete
+
+# Command prefixes that need a human yes each time.
+kit_ask_commands:
+  type: yaml
+  when: false
+  default:
+    - git reset --hard
+    - git clean
+    - git rebase
+    - npm publish
+    - docker push
+    - terraform apply
+    - kubectl apply
+    - gh release
+
+# Files agents must not read (secrets). Claude Code only; other agents rely on
+# the sandbox and on secrets never being in the worktree.
+kit_deny_reads:
+  type: yaml
+  when: false
+  default:
+    - ./.env
+    - ./.env.*
+    - ./**/*.pem
+    - ./**/*.key

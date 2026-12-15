@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# The one command that decides "done". Agents, humans and CI all run this.
+#
+# Owned by this repo: harness-kit created it once and `copier update` never
+# touches it again. Make it run every check you would reject a PR for.
+# Keep it fast enough to run before every commit (aim for under 5 minutes).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+step() { printf '\n==> %s\n' "$*"; }
+{% if stack == 'node' %}
+step "lint";      npm run --if-present lint
+step "typecheck"; npm run --if-present typecheck
+step "test";      npm test
+{%- elif stack == 'python' %}
+step "lint";      python -m ruff check .
+step "test";      python -m pytest -q
+{%- elif stack == 'go' %}
+step "format";    test -z "$(gofmt -l .)" || { gofmt -l .; echo "run gofmt"; exit 1; }
+step "vet";       go vet ./...
+step "test";      go test ./...
+{%- elif stack == 'rust' %}
+step "format";    cargo fmt --all --check
+step "lint";      cargo clippy --all-targets -- -D warnings
+step "test";      cargo test --all
+{%- else %}
+# HARNESS:UNCONFIGURED (delete this line and the two below once real checks are in)
+echo "harness/verify.sh has no checks yet: add this repo's lint and test commands." >&2
+exit 1
+{%- endif %}
+
+printf '\nverify: all checks passed\n'

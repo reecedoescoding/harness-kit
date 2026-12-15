@@ -1,0 +1,24 @@
+# Command policy (harness-kit)
+
+Generated from the kit's policy lists. The same lists produce the Claude Code
+and Codex permission files. For an agent without a file here (Antigravity,
+Cursor and others), copy these into its own permission settings.
+
+These rules are an early warning. The real controls sit outside every agent:
+branch protection on `{{ default_branch }}`, required CI checks and CODEOWNERS.
+
+## Never (deny)
+
+{% for c in kit_deny_commands + extra_deny_commands -%}
+- `{{ c }}`
+{% endfor %}
+## Ask a human first
+
+{% for c in kit_ask_commands -%}
+- `{{ c }}`
+{% endfor %}
+## Never read
+
+{% for r in kit_deny_reads -%}
+- `{{ r }}`
+{% endfor -%}

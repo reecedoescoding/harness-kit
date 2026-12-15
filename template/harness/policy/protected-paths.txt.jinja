@@ -1,0 +1,8 @@
+# Paths that need human sign-off (harness-kit). Generated: add more with
+#   copier update --data 'extra_protected_paths=["db/migrations/"]'
+# A line ending in / covers everything under it. `*` globs are allowed.
+# Used by: the guard CI job, CODEOWNERS (kept in step by harness/lint.sh)
+# and the agent permission files.
+{% for p in kit_protected_paths + extra_protected_paths -%}
+{{ p }}
+{% endfor -%}

@@ -1,0 +1,93 @@
+# Reusable: check the harness is intact and flag changes to protected paths
+# (harness-kit). A PR that changes a protected path fails unless it carries the
+# `harness-change` label, so harness edits are always a visible decision.
+name: guard
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: "warn: report only. enforce: fail the check."
+        type: string
+        default: warn
+      label:
+        description: Label that marks an intended change to protected paths.
+        type: string
+        default: harness-change
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  guard:
+    name: harness-guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Harness lint
+        id: lint
+        continue-on-error: ${{ inputs.mode != 'enforce' }}
+        run: bash harness/lint.sh
+
+      - name: Protected paths
+        id: paths
+        if: github.event_name == 'pull_request'
+        continue-on-error: ${{ inputs.mode != 'enforce' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          LABEL: ${{ inputs.label }}
+        shell: python3 {0}
+        run: |
+          import fnmatch, json, os, subprocess, sys
+
+          policy = "harness/policy/protected-paths.txt"
+          if not os.path.exists(policy):
+              print(f"::error::{policy} is missing")
+              sys.exit(1)
+          patterns = [l.strip() for l in open(policy) if l.strip() and not l.startswith("#")]
+
+          def protected(path):
+              for p in patterns:
+                  if p.endswith("/") and path.startswith(p):
+                      return True
+                  if path == p or fnmatch.fnmatch(path, p):
+                      return True
+              return False
+
+          diff = subprocess.run(
+              ["git", "diff", "--name-only", f"{os.environ['BASE_SHA']}...{os.environ['HEAD_SHA']}"],
+              check=True, capture_output=True, text=True,
+          ).stdout.split()
+          hits = sorted(f for f in diff if protected(f))
+          if not hits:
+              print("No protected paths changed.")
+              sys.exit(0)
+
+          label = os.environ["LABEL"]
+          listing = "\n".join(f"  - {f}" for f in hits)
+          if label in json.loads(os.environ["LABELS"] or "[]"):
+              print(f"Protected paths changed, approved by the '{label}' label:\n{listing}")
+              sys.exit(0)
+          print(f"::error::This PR changes protected paths. If that is intended, a human adds the '{label}' label.")
+          print(listing)
+          sys.exit(1)
+
+      - name: Report
+        if: always()
+        env:
+          MODE: ${{ inputs.mode }}
+          LINT: ${{ steps.lint.outcome }}
+          PATHS: ${{ steps.paths.outcome }}
+        run: |
+          echo "mode=$MODE lint=$LINT protected-paths=$PATHS"
+          if [[ $LINT == failure || $PATHS == failure ]]; then
+            echo "::warning::Harness guard found problems (warn mode: not blocking). Set checks_mode to enforce once clean."
+          fi

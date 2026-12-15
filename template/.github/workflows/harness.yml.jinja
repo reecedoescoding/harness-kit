@@ -1,0 +1,43 @@
+# Harness checks (harness-kit). The jobs run the kit's reusable workflows,
+# pinned to {{ kit_ref }}. Make all three required in branch protection
+# (harness/setup-github.sh does this).
+name: harness
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [{{ default_branch }}]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+{%- raw %}
+  group: harness-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+{%- endraw %}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    uses: {{ kit_repo }}/.github/workflows/verify.yml@{{ kit_ref }}
+    with:
+      setup: {{ ci_setup | tojson }}
+{%- if stack == 'node' %}
+      node-version: lts/*
+{%- elif stack == 'python' %}
+      python-version: "3.13"
+{%- elif stack == 'go' %}
+      go-version: stable
+{%- endif %}
+
+  guard:
+    uses: {{ kit_repo }}/.github/workflows/guard.yml@{{ kit_ref }}
+    with:
+      mode: {{ checks_mode }}
+
+  secrets:
+    uses: {{ kit_repo }}/.github/workflows/secret-scan.yml@{{ kit_ref }}
+    with:
+      mode: {{ checks_mode }}

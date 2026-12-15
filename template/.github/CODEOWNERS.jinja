@@ -1,0 +1,7 @@
+# Harness files need the owner's review (harness-kit). Generated from
+# harness/policy/protected-paths.txt; add your own rules below the block.
+# Note: CODEOWNERS only blocks a merge when branch protection requires code
+# owner review, which on private repos needs GitHub Pro.
+{% for p in kit_protected_paths + extra_protected_paths -%}
+/{{ p }} @{{ github_owner }}
+{% endfor -%}

@@ -1,0 +1,68 @@
+# Third-party skills shipped in the template, each pinned to one upstream
+# commit. scripts/vendor-skills.py copies them into template/.agents/skills/
+# and applies skills/patches/<name>.patch if present. Never edit the copies
+# by hand: change this file or a patch, then re-run the script.
+#
+# To take an upstream update: read the upstream diff, bump `commit`, run
+#   python3 scripts/vendor-skills.py
+# and review the result like any other change.
+
+[repos.mattpocock]
+url = "https://github.com/mattpocock/skills"
+commit = "4cf254eb8ad1036500595515332f8b3030c25cce"
+license = "MIT"
+copyright = "Copyright (c) 2026 Matt Pocock"
+
+[repos.superpowers]
+url = "https://github.com/obra/superpowers"
+commit = "522986dabe61efd8bee711a6ffe30df679cf6195"
+license = "MIT"
+copyright = "Copyright (c) 2025 Jesse Vincent"
+
+[[skills]]
+name = "grill-me"
+repo = "mattpocock"
+path = "skills/productivity/grill-me"
+why = "Before building: the agent interviews you until the idea is clear."
+
+[[skills]]
+name = "grilling"
+repo = "mattpocock"
+path = "skills/productivity/grilling"
+why = "The interview method grill-me uses."
+
+[[skills]]
+name = "writing-plans"
+repo = "superpowers"
+path = "skills/writing-plans"
+why = "Turns an agreed idea into a step-by-step plan in docs/plans/ before any code."
+
+[[skills]]
+name = "tdd"
+repo = "mattpocock"
+path = "skills/engineering/tdd"
+why = "Builds features test-first, so every change comes with proof."
+
+[[skills]]
+name = "diagnosing-bugs"
+repo = "mattpocock"
+path = "skills/engineering/diagnosing-bugs"
+why = "Fixes bugs by reproducing them first, instead of guessing."
+
+[[skills]]
+name = "verification-before-completion"
+repo = "superpowers"
+path = "skills/verification-before-completion"
+why = "No 'done' without running the checks and showing the output."
+
+[[skills]]
+name = "handoff"
+repo = "mattpocock"
+path = "skills/productivity/handoff"
+why = "Writes notes so a fresh agent session can carry on the work."
+
+[[skills]]
+name = "teach"
+repo = "mattpocock"
+path = "skills/productivity/teach"
+why = "Teaches you a topic over several sessions. Run it in a separate learning folder, not in a project."

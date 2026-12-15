@@ -18,6 +18,14 @@ Fixes the weak spots found by a first end-to-end test in a sandbox repo.
 - Guides: the first push to `main` is the human's, once; `copier copy` pins
   `--vcs-ref v1`; start agents inside the project folder; plain words on what
   is unprotected without GitHub Pro, also in `setup-github.sh`.
+## 1.1.0 (2026-12-15)
+
+- `AGENTS.md`: every task ends with one status, DONE (verify passes, with
+  evidence), BLOCKED (say what is needed from a human) or OUT OF BUDGET (say
+  what is left). Running out of time is never DONE. New rule 8.
+- `AGENTS.md`: if verify or CI fails the same way twice in a row, stop, don't
+  retry, and report the error and what was tried. New rule 9.
+- PR template: a Status section at the top for that one status.
 
 ## 1.0.1 (2026-12-15)
 

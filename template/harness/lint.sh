@@ -61,5 +61,19 @@ if [[ -f .claude/settings.json ]]; then
     || err ".claude/settings.json is not valid JSON."
 fi
 
+# 6. Skills: one copy, valid headers, linked for Claude Code.
+if [[ -d .agents/skills ]]; then
+  for f in .agents/skills/*/SKILL.md; do
+    [[ -f $f ]] || continue
+    dir=$(basename "$(dirname "$f")")
+    head -1 "$f" | grep -q '^---$' || { err "$f has no frontmatter."; continue; }
+    grep -qE "^name: *['\"]?${dir}['\"]? *$" "$f" || err "$f: 'name:' should be '$dir'."
+    grep -qE '^description: *.+' "$f" || err "$f has no description."
+  done
+  if [[ -d .claude && ! -L .claude/skills ]]; then
+    warn ".claude/skills should be a link to ../.agents/skills (one copy of each skill)."
+  fi
+fi
+
 echo "harness lint: $errors error(s), $warnings warning(s)"
 (( errors == 0 ))

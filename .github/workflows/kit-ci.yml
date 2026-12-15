@@ -35,5 +35,8 @@ jobs:
           git config --global user.name kit-ci
           git config --global user.email kit-ci@users.noreply.github.com
 
+      - name: Vendored skills match their pins and patches
+        run: python3 scripts/vendor-skills.py --check
+
       - name: Render and check the template
         run: bash tests/render.sh

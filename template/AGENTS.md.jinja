@@ -25,6 +25,15 @@ point here. Keep it short: under 150 lines including pointer files, checked by
 7. If you are stuck, over budget or past the time limit, stop, write what you
    tried and what is left, and ask.
 
+{%- if include_skills %}
+## Skills and plans
+
+- Skills live in `.agents/skills/` (see its README). Use them when they fit:
+  `grill-me` before building something new, `writing-plans` for anything
+  over one step, `tdd` while building, `diagnosing-bugs` for bugs, and
+  `verification-before-completion` before saying "done".
+- Plans go in `docs/plans/YYYY-MM-DD-<name>.md`, whatever a skill says.
+{% endif %}
 These rules are also enforced in code (branch protection, CI and agent
 permission files), so breaking one will fail rather than slip through.
 

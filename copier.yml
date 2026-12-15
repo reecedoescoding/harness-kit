@@ -7,6 +7,8 @@
 _min_copier_version: "9.4.0"
 _subdirectory: template
 _answers_file: .copier-answers.yml
+# Keep the .claude/skills -> .agents/skills link a link.
+_preserve_symlinks: true
 
 # Files the project owns once created. `copier update` never overwrites them.
 _skip_if_exists:
@@ -70,6 +72,13 @@ agents:
 use_orca:
   type: bool
   help: Add Orca workspace files (orca.yaml, .worktreeinclude)?
+  default: true
+
+include_skills:
+  type: bool
+  help: >-
+    Add the starter skills (grill-me, writing-plans, tdd, diagnosing-bugs,
+    verification-before-completion, handoff, teach)?
   default: true
 
 checks_mode:

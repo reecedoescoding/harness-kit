@@ -21,6 +21,14 @@ render() {
   actionlint -shellcheck= .github/workflows/*.yml || fail "actionlint"
   [[ -x harness/verify.sh ]] || fail "verify.sh not executable"
   grep -q '^# Written by Copier' .copier-answers.yml || fail "answers file"
+  if [[ -d .agents/skills ]]; then
+    [[ -f .agents/skills/grill-me/SKILL.md && -f .agents/skills/LICENSES/mattpocock.txt ]] || fail "skills copied"
+    if [[ -d .claude ]]; then
+      [[ -L .claude/skills && -f .claude/skills/tdd/SKILL.md ]] || fail ".claude/skills link"
+    fi
+    grep -q 'docs/plans/' .agents/skills/writing-plans/SKILL.md || fail "writing-plans patch"
+  fi
+  [[ -f .github/pull_request_template.md && -f harness/README.md ]] || fail "PR template / guide"
   if [[ -f .claude/settings.json ]]; then
     python3 -I - <<'PY' || fail ".claude/settings.json"
 import json
@@ -49,6 +57,7 @@ render defaults
 grep -q 'HARNESS:UNCONFIGURED' "$OUT/defaults/harness/verify.sh" || fail "placeholder verify"
 if bash "$OUT/defaults/harness/verify.sh" 2>/dev/null; then fail "unconfigured verify.sh must fail"; fi
 [[ -f $OUT/defaults/orca.yaml && -f $OUT/defaults/CLAUDE.md && ! -f $OUT/defaults/GEMINI.md ]] || fail "default files"
+[[ -d $OUT/defaults/.agents/skills ]] || fail "skills on by default"
 
 render node-all -d stack=node -d 'agents=["claude","codex","gemini","other"]' -d checks_mode=enforce \
   -d 'extra_protected_paths=["db/migrations/"]' -d 'extra_deny_commands=["fly deploy"]'
@@ -60,9 +69,10 @@ grep -q 'mode: enforce' "$d/.github/workflows/harness.yml" || fail "enforce mode
 grep -q 'npm ci' "$d/orca.yaml" || fail "orca setup"
 [[ -f $d/GEMINI.md ]] || fail "GEMINI.md"
 
-render python-minimal -d stack=python -d 'agents=["other"]' -d use_orca=false
+render python-minimal -d stack=python -d 'agents=["other"]' -d use_orca=false -d include_skills=false
 d="$OUT/python-minimal"
-[[ ! -e $d/.claude && ! -e $d/.codex && ! -e $d/CLAUDE.md && ! -e $d/orca.yaml ]] || fail "optional files leaked"
+[[ ! -e $d/.claude && ! -e $d/.codex && ! -e $d/CLAUDE.md && ! -e $d/orca.yaml && ! -e $d/.agents ]] || fail "optional files leaked"
+grep -q 'grill-me' "$d/AGENTS.md" && fail "skills section without skills"
 
 render go -d stack=go
 render rust -d stack=rust -d default_branch=trunk

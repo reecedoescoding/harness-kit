@@ -1,0 +1,87 @@
+# Getting started: a new project with the harness
+
+This guide is for starting a brand-new project from nothing, with no coding
+experience needed. Each step says what to type. If a step fails, paste the
+error to your coding agent and ask what it means.
+
+## One-time setup on your computer
+
+You need three tools. Install them once and you are done.
+
+1. **git** keeps the history of your project. On a Mac, open Terminal and
+   type `git --version`; if it is missing, macOS offers to install it.
+   On Windows, install "Git for Windows" from git-scm.com.
+2. **GitHub CLI (`gh`)** lets the terminal talk to GitHub. Install it from
+   cli.github.com, then run `gh auth login` and follow the prompts, then `gh auth setup-git`
+   so git can reach your private repos.
+3. **Copier** stamps the harness into a project. Install `uv` from
+   docs.astral.sh/uv, then run `uv tool install copier`.
+
+## Start a new project
+
+Replace `my-app` with your project's name.
+
+```bash
+gh repo create my-app --private --clone      # a new, empty GitHub repo
+cd my-app
+copier copy gh:reecedoescoding/harness-kit .  # answer the questions
+```
+
+The questions, in plain words:
+
+| Question | If unsure, pick |
+| --- | --- |
+| Project name | The suggested name |
+| GitHub owner | Your GitHub username |
+| Main branch | `main` |
+| Main language | Ask your agent what the project should be built in first; "Other" is fine for now |
+| Install command | Leave the suggestion |
+| Agents | The ones you actually use |
+| Orca files | Yes, if you use Orca |
+| Starter skills | Yes |
+| Checks mode | `warn` |
+| Extra protected paths / banned commands | `[]` |
+| Kit repo and version | Leave the suggestions |
+
+Then save the starting point:
+
+```bash
+git add -A
+git commit -m "Add agent harness"
+git push
+bash harness/setup-github.sh
+```
+
+The last command switches on GitHub's protection for your main branch. On a
+private repo this needs GitHub Pro; without it, the checks still run and show
+red or green, but GitHub won't stop a merge.
+
+## Your first task
+
+Open the project in Orca (or your agent of choice) and say:
+
+> Use the grill-me skill. I want to build: <describe your idea in a few
+> sentences>.
+
+After the questions, say "use the writing-plans skill", read the plan, and
+then ask the agent to set up the project and fill in `harness/verify.sh` with
+real checks, as its first task. From then on, follow the loop in
+`harness/README.md` inside your project.
+
+## Add the harness to a project you already have
+
+Same as above, but skip `gh repo create`: open the project's folder and run
+`copier copy gh:reecedoescoding/harness-kit .` there. Copier asks before it
+overwrites any file that already exists. Keep the checks in `warn` mode for a
+week, so nothing that already works gets blocked.
+
+## Keep the harness up to date
+
+Every month or so, in the project folder with no unsaved changes:
+
+```bash
+copier update
+```
+
+Review what changed (your agent can explain the diff), then commit it on a
+branch and open a pull request like any other change.

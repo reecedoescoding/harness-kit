@@ -9,9 +9,15 @@ gives each repo one short `AGENTS.md`, one verify command, and checks that run
 outside every agent: required CI, branch protection, CODEOWNERS, secret
 scanning and agent permission files.
 
-This is **T0**: one agent plus a harness. Reviewers, plan files and parallel
-readers (T1 and up) are deliberately left out until a pilot shows they earn
-their cost.
+It also ships a small set of reviewed **starter skills** (playbooks agents
+load when a task needs them), a plain-English guide for the human, and a pull
+request template that asks for evidence.
+
+**New here? Start with [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md).**
+
+The controls are **T0**: one agent plus a harness. Agent reviewers, parallel
+readers and orchestration (T1 and up) are deliberately left out until a pilot
+shows they earn their cost.
 
 ## What you get
 
@@ -29,6 +35,10 @@ Files added to a repo:
 | `AGENTS.md` | Kit, with a project section | The one source of truth for every agent, under 150 lines |
 | `CLAUDE.md`, `GEMINI.md` | Kit | One-line pointers to `AGENTS.md` (only for the agents you pick) |
 | `harness/verify.sh` | **Project** | The single "is it done?" command. Agents, you and CI all run it. Copier never overwrites it |
+| `harness/README.md` | Kit | Plain-English guide for the human: the loop for any change |
+| `.agents/skills/` | Kit | Starter skills, one copy for every agent (optional) |
+| `.claude/skills` | Kit | Link to `.agents/skills` so Claude Code sees the same copy |
+| `.github/pull_request_template.md` | Kit | Asks for evidence and flags protected-file changes |
 | `harness/lint.sh` | Kit | Checks the harness is intact (sizes, pointers, owners, config) |
 | `harness/setup-github.sh` | Kit | One-off: branch protection, label, secret scanning |
 | `harness/policy/protected-paths.txt` | Kit | Paths that need human sign-off |
@@ -50,6 +60,40 @@ The three CI checks:
 
 The guard and secret scan start in **warn** mode (report, don't block) so a
 new check never disrupts an existing repo. Switch to **enforce** after a week.
+
+## Starter skills
+
+Skills are short playbooks in a standard format that Claude Code, Codex,
+Gemini, Cursor and Antigravity all read. The kit ships eight, picked from
+[mattpocock/skills](https://github.com/mattpocock/skills) and
+[obra/superpowers](https://github.com/obra/superpowers) (both MIT):
+
+| Skill | Use it when |
+| --- | --- |
+| `grill-me` (+ `grilling`) | You have an idea and want the agent to question you until it is clear |
+| `writing-plans` | Turning an agreed idea into a step-by-step plan in `docs/plans/` |
+| `tdd` | Building: write a failing test, then the code that passes it |
+| `diagnosing-bugs` | Something is broken: reproduce it first, then fix |
+| `verification-before-completion` | Before any "done": run the checks and show the output |
+| `handoff` | A session is long or muddled: write notes for a fresh one |
+| `teach` | You want to learn a topic (run it in a separate learning folder) |
+
+How they are kept safe and current:
+
+- Each skill is **pinned** to one upstream commit in `skills/sources.toml` and
+  was read before it went in. They never update themselves.
+- Local changes are **patches** in `skills/patches/` (for example,
+  `writing-plans` saves to `docs/plans/` and no longer calls superpowers
+  skills the kit does not ship).
+- `kit-ci` re-fetches every pin and fails if the copies were edited by hand.
+- On the 1st of each month, `skills-upstream` opens an issue listing skills
+  that changed upstream, with links to the diffs. Nothing changes until you
+  bump a pin in a PR.
+
+Deliberately left out: superpowers' always-on bootstrap (it loads into every
+session), its subagent-driven workflow (T2/T3), and Cursor's plugins, which
+are mostly Cursor-only or app connectors. The "continual learning" plugin
+rewrites `AGENTS.md` by itself, which the harness avoids on purpose.
 
 ## Add it to a repo
 
@@ -131,17 +175,28 @@ Known limits, stated plainly:
   approve your own PR, so `setup-github.sh` only requires it when you pass
   `--require-review`. Use that once agents open PRs from a separate bot
   account.
+- `.claude/skills` is a symlink. On Windows, turn on git symlinks
+  (`git config --global core.symlinks true`, with Developer Mode on) or
+  Claude Code will not see the skills; other agents read `.agents/skills`
+  directly and are unaffected.
 - Agent deny rules match command prefixes, so `git push origin main --force`
   slips past `git push --force`. Branch protection still blocks it.
 
 ## Working on the kit
 
 ```bash
-bash tests/render.sh     # renders 5 answer sets and checks each project
+bash tests/render.sh                       # renders 5 answer sets and checks each
+python3 scripts/vendor-skills.py --check   # skills match pins and patches
 ```
 
-`kit-ci.yml` runs this on every PR, plus actionlint and shellcheck, so a broken
-template never reaches a real repo.
+`kit-ci.yml` runs both on every PR, plus actionlint and shellcheck, so a
+broken template never reaches a real repo.
+
+To add a skill or take an upstream update: read the skill (all of it,
+including scripts), add or bump it in `skills/sources.toml`, run
+`python3 scripts/vendor-skills.py`, and open a PR. To change a skill's text,
+edit a scratch copy, save the difference as `skills/patches/<name>.patch`, and
+re-run the script.
 
 Rules for changing the kit:
 

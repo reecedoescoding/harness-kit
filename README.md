@@ -34,7 +34,7 @@ flowchart LR
     H[".github/workflows/harness.yml"]
   end
   T -- "copier copy, later copier update<br/>(new rules arrive when you update)" --> F
-  H -- "calls the checks at @v1 on every PR<br/>(a branch: fixes arrive automatically)" --> W
+  W -- "run on every PR: harness.yml calls them at @v1<br/>(a branch: fixes arrive automatically)" --> H
 ```
 
 ### The loop for every change

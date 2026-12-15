@@ -57,7 +57,9 @@ if $DRY_RUN; then
 elif ! out=$(gh api -X PUT "repos/$repo/branches/$BRANCH/protection" --input - <<< "$protection" 2>&1); then
   echo "$out" >&2
   echo "Branch protection failed. On a private repo this needs GitHub Pro (or a public repo)." >&2
-  echo "Without it the checks still run and show red, but cannot block a merge." >&2
+  echo "Without it, nothing on GitHub stops a merge with red checks or a push straight to $BRANCH." >&2
+  echo "The checks still run and show red, and the agents' own rules still apply," >&2
+  echo "so read every pull request before you merge. To close the gap: GitHub Pro, or make the repo public." >&2
 fi
 
 echo "2/3 Label 'harness-change' (marks a PR that is meant to change protected paths)"

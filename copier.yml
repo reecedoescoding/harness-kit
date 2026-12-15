@@ -168,6 +168,8 @@ kit_ask_commands:
     - terraform apply
     - kubectl apply
     - gh release
+    - gh label
+    - gh pr edit
 
 # Files agents must not read (secrets). Claude Code only; other agents rely on
 # the sandbox and on secrets never being in the worktree.

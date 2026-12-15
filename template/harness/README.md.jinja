@@ -3,6 +3,9 @@
 A plain-English guide for the human. Agents read `AGENTS.md`; this page is
 for you. It comes from harness-kit and `copier update` keeps it current.
 
+Always start your agent inside this folder: its safety settings only load
+here.
+
 ## The loop for any change
 
 1. **Say what you want, then get grilled.**
@@ -32,7 +35,7 @@ fresh session with the notes.
 | Check | Red means |
 | --- | --- |
 | verify | The code's own tests or lint failed. Ask the agent to fix it. |
-| harness-guard | The PR touches the harness or agent settings, or the harness is broken. Only add the `harness-change` label if you meant that. |
+| harness-guard | The PR touches the harness or agent settings, or the harness is broken. Only you add the `harness-change` label, and only if you meant it. If an agent added it, take it off. |
 | gitleaks | A password or key may have been committed. Do not merge. Revoke the key, then fix. |
 
 ## Files you can ignore

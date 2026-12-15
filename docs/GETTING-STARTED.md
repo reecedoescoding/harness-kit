@@ -24,8 +24,12 @@ Replace `my-app` with your project's name.
 ```bash
 gh repo create my-app --private --clone      # a new, empty GitHub repo
 cd my-app
-copier copy gh:reecedoescoding/harness-kit .  # answer the questions
+copier copy --vcs-ref v1 gh:reecedoescoding/harness-kit .  # answer the questions
 ```
+
+`--vcs-ref v1` picks the kit version. `v1` always means the newest v1 release,
+so you get fixes but never a breaking change. Use an exact version such as
+`v1.0.1` to stay put; leave it out to get whatever is newest.
 
 The questions, in plain words:
 
@@ -43,7 +47,10 @@ The questions, in plain words:
 | Extra protected paths / banned commands | `[]` |
 | Kit repo and version | Leave the suggestions |
 
-Then save the starting point:
+Then save the starting point. Type these yourself, not through an agent:
+this is the one time anything goes straight onto `main`, to create it. From
+here on, agents work on branches and never push to `main` (rule 1 in
+`AGENTS.md`).
 
 ```bash
 git add -A
@@ -54,7 +61,9 @@ bash harness/setup-github.sh
 
 The last command switches on GitHub's protection for your main branch. On a
 private repo this needs GitHub Pro; without it, the checks still run and show
-red or green, but GitHub won't stop a merge.
+red or green, but GitHub won't stop a merge, or a push straight to `main`.
+Then the agents' own rules are the only guard, so read every pull request
+before you merge it.
 
 ## Your first task
 
@@ -68,10 +77,14 @@ then ask the agent to set up the project and fill in `harness/verify.sh` with
 real checks, as its first task. From then on, follow the loop in
 `harness/README.md` inside your project.
 
+Always start your agent inside the project's folder. Its safety settings
+(the commands it must never run, the files it must ask about) only load
+there; started anywhere else, it never sees them.
+
 ## Add the harness to a project you already have
 
 Same as above, but skip `gh repo create`: open the project's folder and run
-`copier copy gh:reecedoescoding/harness-kit .` there. Copier asks before it
+`copier copy --vcs-ref v1 gh:reecedoescoding/harness-kit .` there. Copier asks before it
 overwrites any file that already exists. Keep the checks in `warn` mode for a
 week, so nothing that already works gets blocked.
 

@@ -102,7 +102,7 @@ copier` or `uv tool install copier`), git and the `gh` CLI.
 
 ```bash
 cd my-repo                       # a clean git tree
-copier copy gh:reecedoescoding/harness-kit .
+copier copy --vcs-ref v1 gh:reecedoescoding/harness-kit .   # v1: newest v1 release
 ```
 
 Copier asks a few questions: stack, which agents you use, Orca or not, and any
@@ -174,7 +174,14 @@ Known limits, stated plainly:
   lock. Requiring code owner review would be one, but GitHub won't let you
   approve your own PR, so `setup-github.sh` only requires it when you pass
   `--require-review`. Use that once agents open PRs from a separate bot
-  account.
+  account. Until then the agents are told never to add the label, and
+  `gh label` and `gh pr edit` need a human yes, but an agent could still pass
+  `--label` when it creates a PR.
+- The same goes for merging: with your token, an agent can merge a green PR.
+  Only `--require-review` with a separate bot account stops that.
+- Agent permission files (`.claude/`, `.codex/`) only load when the agent is
+  started inside the repo's folder. Started elsewhere, it gets none of the
+  deny or ask rules.
 - `.claude/skills` is a symlink. On Windows, turn on git symlinks
   (`git config --global core.symlinks true`, with Developer Mode on) or
   Claude Code will not see the skills; other agents read `.agents/skills`

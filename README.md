@@ -26,7 +26,7 @@ The kit has two halves:
 | Half | What it is | How a repo gets updates |
 | --- | --- | --- |
 | Copier template (`template/`) | Files that live in each repo | `copier update` re-applies the new kit version and keeps your local edits |
-| Reusable workflows (`.github/workflows/`) | The CI checks, identical everywhere | Each repo calls them at `@v1`; moving the `v1` tag ships fixes |
+| Reusable workflows (`.github/workflows/`) | The CI checks, identical everywhere | Each repo calls them at `@v1`, a branch; moving it forward ships fixes |
 
 Files added to a repo:
 
@@ -102,7 +102,7 @@ copier` or `uv tool install copier`), git and the `gh` CLI.
 
 ```bash
 cd my-repo                       # a clean git tree
-copier copy --vcs-ref v1 gh:reecedoescoding/harness-kit .   # v1: newest v1 release
+copier copy gh:reecedoescoding/harness-kit .   # newest release, recorded exactly
 ```
 
 Copier asks a few questions: stack, which agents you use, Orca or not, and any
@@ -136,6 +136,11 @@ and keeps your local edits. A conflict shows up as normal merge markers.
 CI picks up fixes on its own, because `harness.yml` calls the workflows at
 `@v1`. Pin a full tag such as `v1.2.0` with `copier update --data
 kit_ref=v1.2.0` if you would rather take CI changes by hand.
+
+`v1` is a **branch**, not a tag, on purpose. GitHub accepts either after `@`,
+but Copier versions a project by tags: a moving `v1` tag on the same commit
+as `v1.2.0` gets recorded instead, and the next `copier update` then thinks
+there is nothing to do. Release tags (`vX.Y.Z`) never move.
 
 ## One-off settings outside the repo
 
@@ -214,10 +219,12 @@ Rules for changing the kit:
 - Prefer a check that runs over a new line in `AGENTS.md`.
 
 Releasing: merge to `main`, note the change in `CHANGELOG.md`, tag `vX.Y.Z`,
-then move the major tag so repos calling `@v1` get it:
+then move the `v1` branch forward so repos calling `@v1` get it:
 
 ```bash
-git tag v1.1.0 && git tag -f v1 && git push origin v1.1.0 && git push -f origin v1
+git switch main && git pull
+git tag v1.2.1 && git push origin v1.2.1
+git push origin main:v1          # moves the v1 branch; never a v1 tag
 ```
 
 A change that would break existing repos (renamed inputs or check names) is a

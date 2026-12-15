@@ -1,0 +1,75 @@
+# Reusable: run the project's single verify command (harness-kit).
+#   jobs:
+#     verify:
+#       uses: reecedoescoding/harness-kit/.github/workflows/verify.yml@v1
+name: verify
+
+on:
+  workflow_call:
+    inputs:
+      command:
+        description: The verify command. Keep it the same one agents run locally.
+        type: string
+        default: bash harness/verify.sh
+      setup:
+        description: Shell command run first, such as installing dependencies. Blank for none.
+        type: string
+        default: ""
+      node-version:
+        description: Set to install Node (for example lts/*). Blank to skip.
+        type: string
+        default: ""
+      python-version:
+        description: Set to install Python (for example 3.13). Blank to skip.
+        type: string
+        default: ""
+      go-version:
+        description: Set to install Go (for example stable). Blank to skip.
+        type: string
+        default: ""
+      runs-on:
+        type: string
+        default: ubuntu-latest
+      timeout-minutes:
+        description: Hard stop, so a hung check cannot run (and bill) forever.
+        type: number
+        default: 30
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ${{ inputs.runs-on }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - if: inputs.node-version != ''
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      - if: inputs.python-version != ''
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - if: inputs.go-version != ''
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ inputs.go-version }}
+
+      - name: Setup
+        if: inputs.setup != ''
+        env:
+          SETUP: ${{ inputs.setup }}
+        run: bash -euo pipefail -c "$SETUP"
+
+      - name: Verify
+        env:
+          COMMAND: ${{ inputs.command }}
+        run: bash -euo pipefail -c "$COMMAND"

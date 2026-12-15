@@ -1,0 +1,12 @@
+# Orca workspace settings (harness-kit). Reference: https://orca.dev/docs/model/orca-yaml
+# Each task gets its own worktree; setup makes it ready to run verify.sh.
+{%- if ci_setup %}
+scripts:
+  setup: |
+    {{ ci_setup }}
+setupAgentStartupPolicy: wait-for-setup
+{%- endif %}
+defaultTabs:
+  - title: Agent
+  - title: Verify
+    command: bash harness/verify.sh

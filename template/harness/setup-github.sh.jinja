@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# One-off GitHub setup for the harness (harness-kit). Needs the gh CLI, logged
+# in as a repo admin. Safe to re-run. Use --dry-run to print without changing.
+#
+#   bash harness/setup-github.sh [--dry-run] [--require-review]
+#
+# Set HARNESS_REPO=owner/name to skip auto-detecting the repository.
+# --require-review also requires one approving review from a code owner. Only
+# use it if agents open PRs from a different account than yours: GitHub does
+# not let you approve your own PR, so a solo setup would block every merge.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+BRANCH="{{ default_branch }}"
+CHECKS=("verify / verify" "guard / harness-guard" "secrets / gitleaks")
+DRY_RUN=false
+REQUIRE_REVIEW=false
+for arg in "$@"; do
+  case $arg in
+    --dry-run) DRY_RUN=true ;;
+    --require-review) REQUIRE_REVIEW=true ;;
+    *) echo "unknown option: $arg" >&2; exit 2 ;;
+  esac
+done
+
+repo="${HARNESS_REPO:-$(gh repo view --json nameWithOwner --jq .nameWithOwner)}"
+echo "Repository: $repo (branch $BRANCH)"
+
+run() {
+  if $DRY_RUN; then echo "[dry-run] gh $*"; else gh "$@"; fi
+}
+
+if $REQUIRE_REVIEW; then
+  reviews='{"required_approving_review_count":1,"require_code_owner_reviews":true,"dismiss_stale_reviews":true}'
+else
+  reviews='null'
+fi
+contexts=$(printf '%s\n' "${CHECKS[@]}" | python3 -c 'import json,sys; print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')
+
+# enforce_admins matters: agents usually run with your own (admin) token, so
+# without it they could push straight to the branch.
+protection=$(cat <<JSON
+{
+  "required_status_checks": {"strict": false, "contexts": $contexts},
+  "enforce_admins": true,
+  "required_pull_request_reviews": $reviews,
+  "restrictions": null,
+  "allow_force_pushes": false,
+  "allow_deletions": false
+}
+JSON
+)
+
+echo "1/3 Branch protection on $BRANCH (required checks: ${CHECKS[*]})"
+if $DRY_RUN; then
+  echo "[dry-run] gh api -X PUT repos/$repo/branches/$BRANCH/protection <<< $protection"
+elif ! out=$(gh api -X PUT "repos/$repo/branches/$BRANCH/protection" --input - <<< "$protection" 2>&1); then
+  echo "$out" >&2
+  echo "Branch protection failed. On a private repo this needs GitHub Pro (or a public repo)." >&2
+  echo "Without it the checks still run and show red, but cannot block a merge." >&2
+fi
+
+echo "2/3 Label 'harness-change' (marks a PR that is meant to change protected paths)"
+run label create harness-change --color B60205 \
+  --description "PR intentionally changes harness, CI or agent config" --force
+
+echo "3/3 Secret scanning and push protection (free on public repos; private needs GitHub Secret Protection)"
+if ! run api -X PATCH "repos/$repo" --silent \
+  -f 'security_and_analysis[secret_scanning][status]=enabled' \
+  -f 'security_and_analysis[secret_scanning_push_protection][status]=enabled'; then
+  echo "Could not enable GitHub secret scanning; the gitleaks CI job still covers PRs." >&2
+fi
+
+echo "Done. Remember the parts no script can set: provider spending caps, and the Orca settings in the kit README."

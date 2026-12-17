@@ -77,9 +77,18 @@ use_orca:
 include_skills:
   type: bool
   help: >-
-    Add the starter skills (grill-me, writing-plans, tdd, diagnosing-bugs,
-    verification-before-completion, handoff, teach)?
+    Add the starter skills (start-here picks the right one for you; also
+    grill-me, writing-plans, tdd, diagnosing-bugs, code-review, wizard, handoff
+    and more)?
   default: true
+
+web_ui:
+  type: bool
+  help: >-
+    Will this project have a website or app screens? Adds design and
+    browser-testing skills
+  default: false
+  when: "{{ include_skills }}"
 
 checks_mode:
   type: str

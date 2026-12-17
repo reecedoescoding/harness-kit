@@ -27,6 +27,10 @@ render() {
       [[ -L .claude/skills && -f .claude/skills/tdd/SKILL.md ]] || fail ".claude/skills link"
     fi
     grep -q 'docs/plans/' .agents/skills/writing-plans/SKILL.md || fail "writing-plans patch"
+    for s in start-here code-review wait-what retro wizard; do
+      [[ -f .agents/skills/$s/SKILL.md ]] || fail "skill $s"
+    done
+    grep -q 'setup-matt-pocock-skills' .agents/skills/code-review/SKILL.md && fail "code-review patch"
   fi
   [[ -f .github/pull_request_template.md && -f harness/README.md ]] || fail "PR template / guide"
   if [[ -f .claude/settings.json ]]; then
@@ -59,10 +63,14 @@ grep -q 'HARNESS:UNCONFIGURED' "$OUT/defaults/harness/verify.sh" || fail "placeh
 if bash "$OUT/defaults/harness/verify.sh" 2>/dev/null; then fail "unconfigured verify.sh must fail"; fi
 [[ -f $OUT/defaults/orca.yaml && -f $OUT/defaults/CLAUDE.md && ! -f $OUT/defaults/GEMINI.md ]] || fail "default files"
 [[ -d $OUT/defaults/.agents/skills ]] || fail "skills on by default"
+[[ ! -e $OUT/defaults/.agents/skills/frontend-design ]] || fail "web skills without web_ui"
 
 render node-all -d stack=node -d 'agents=["claude","codex","gemini","other"]' -d checks_mode=enforce \
-  -d 'extra_protected_paths=["db/migrations/"]' -d 'extra_deny_commands=["fly deploy"]'
+  -d 'extra_protected_paths=["db/migrations/"]' -d 'extra_deny_commands=["fly deploy"]' -d web_ui=true
 d="$OUT/node-all"
+for s in frontend-design webapp-testing; do
+  [[ -f $d/.agents/skills/$s/SKILL.md ]] || fail "web skill $s"
+done
 grep -q '^/db/migrations/ @' "$d/.github/CODEOWNERS" || fail "extra protected path in CODEOWNERS"
 grep -q '"Bash(fly deploy \*)"' "$d/.claude/settings.json" || fail "extra deny in Claude"
 grep -q '"fly", "deploy"' "$d/.codex/rules/harness.rules" || fail "extra deny in Codex"
@@ -76,6 +84,19 @@ d="$OUT/python-minimal"
 grep -q 'grill-me' "$d/AGENTS.md" && fail "skills section without skills"
 
 render go -d stack=go
+# Quiet verify: one line for a pass, the full output for a failure.
+# Swap in tiny checks so the helper runs without a Go toolchain.
+name=quiet-verify
+cd "$OUT/go"
+sed -i -e '/^step /d' -e '/^printf .verify: all/d' harness/verify.sh
+echo 'step pass echo noisy-pass-output' >> harness/verify.sh
+out=$(bash harness/verify.sh) || fail "passing step failed"
+grep -q 'noisy-pass-output' <<<"$out" && fail "passing output not hidden"
+grep -q '^ok    pass' <<<"$out" || fail "no ok line"
+echo 'step broken bash -c "echo why-it-broke; exit 3"' >> harness/verify.sh
+out=$(bash harness/verify.sh) && fail "failing step passed"
+grep -q 'why-it-broke' <<<"$out" || fail "failure output hidden"
+cd "$KIT"
 render rust -d stack=rust -d default_branch=trunk
 grep -q 'branches: \[trunk\]' "$OUT/rust/.github/workflows/harness.yml" || fail "default branch"
 

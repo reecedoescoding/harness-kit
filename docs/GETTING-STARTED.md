@@ -45,6 +45,7 @@ The questions, in plain words:
 | Agents | The ones you actually use |
 | Orca files | Yes, if you use Orca |
 | Starter skills | Yes |
+| Website or app screens | Yes if people will use it in a browser or on a screen |
 | Checks mode | `warn` |
 | Extra protected paths / banned commands | `[]` |
 | Kit repo and version | Leave the suggestions |
@@ -71,10 +72,11 @@ before you merge it.
 
 Open the project in Orca (or your agent of choice) and say:
 
-> Use the grill-me skill. I want to build: <describe your idea in a few
+> Use the start-here skill. I want to build: <describe your idea in a few
 > sentences>.
 
-After the questions, say "use the writing-plans skill", read the plan, and
+The agent picks the right skill at each step and says which. It starts by
+asking you questions, then writes a plan. Read the plan, and
 then ask the agent to set up the project and fill in `harness/verify.sh` with
 real checks, as its first task. From then on, follow the loop in
 `harness/README.md` inside your project.

@@ -103,19 +103,32 @@ new check never disrupts an existing repo. Switch to **enforce** after a week.
 ## Starter skills
 
 Skills are short playbooks in a standard format that Claude Code, Codex,
-Gemini, Cursor and Antigravity all read. The kit ships eight, picked from
-[mattpocock/skills](https://github.com/mattpocock/skills) and
-[obra/superpowers](https://github.com/obra/superpowers) (both MIT):
+Gemini, Cursor and Antigravity all read. The kit ships thirteen, plus two
+for web projects, picked from
+[mattpocock/skills](https://github.com/mattpocock/skills),
+[obra/superpowers](https://github.com/obra/superpowers) (both MIT) and
+[anthropics/skills](https://github.com/anthropics/skills) (Apache-2.0), plus
+one of its own. The reasons for each pick are in
+[docs/research/2026-12-ai-engineers.md](docs/research/2026-12-ai-engineers.md).
 
 | Skill | Use it when |
 | --- | --- |
+| `start-here` (kit's own) | Every task: the agent picks the right skill below, so you don't have to |
 | `grill-me` (+ `grilling`) | You have an idea and want the agent to question you until it is clear |
 | `writing-plans` | Turning an agreed idea into a step-by-step plan in `docs/plans/` |
 | `tdd` | Building: write a failing test, then the code that passes it |
 | `diagnosing-bugs` | Something is broken: reproduce it first, then fix |
 | `verification-before-completion` | Before any "done": run the checks and show the output |
+| `code-review` | Before a pull request: fresh agents check the change against the plan |
+| `wizard` | Steps only a human can do: the agent writes a script that walks you through them |
 | `handoff` | A session is long or muddled: write notes for a fresh one |
 | `teach` | You want to learn a topic (run it in a separate learning folder) |
+| `/wait-what` (you type it) | An answer made no sense: the agent explains it again, simply |
+| `/retro` (you type it) | After a session: the agent suggests harness fixes for you to approve |
+| `frontend-design`, `webapp-testing` | Web projects only (`web_ui`): better design, and checking it in a real browser |
+
+`/wait-what` and `/retro` only run when you type them, so they cost no
+tokens until then.
 
 How they are kept safe and current:
 
@@ -128,6 +141,11 @@ How they are kept safe and current:
 - On the 1st of each month, `skills-upstream` opens an issue listing skills
   that changed upstream, with links to the diffs. Nothing changes until you
   bump a pin in a PR.
+
+Saving tokens: `harness/verify.sh` prints one line per passing check and
+full output only for a failure, because passing output fills an agent's
+context for nothing. `AGENTS.md` tells agents to keep one task per session
+and tick off plans, so a fresh session can resume from the plan.
 
 Deliberately left out: superpowers' always-on bootstrap (it loads into every
 session), its subagent-driven workflow (T2/T3), and Cursor's plugins, which

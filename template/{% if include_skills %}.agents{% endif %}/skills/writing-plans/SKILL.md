@@ -54,7 +54,7 @@ independently testable deliverable.
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** Implement this plan one task at a time, in order, with the `tdd` skill. Run `bash harness/verify.sh` after each task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** Implement this plan one task at a time, in order, with the `tdd` skill. Run `bash harness/verify.sh` after each task. Steps use checkbox (`- [ ]`) syntax for tracking: tick each box (`- [x]`) and commit the plan as the step finishes, so a fresh session can carry on from the plan alone.
 
 **Goal:** [One sentence describing what this builds]
 

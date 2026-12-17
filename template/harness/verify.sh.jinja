@@ -7,26 +7,38 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-step() { printf '\n==> %s\n' "$*"; }
+# Quiet when a check passes, full detail when it fails: passing output only
+# fills an agent's context and costs tokens. VERBOSE=1 shows everything.
+log=$(mktemp); trap 'rm -f "$log"' EXIT
+step() {
+  local name=$1; shift
+  if [[ ${VERBOSE:-} == 1 ]]; then printf '\n==> %s\n' "$name"; "$@"; return; fi
+  if "$@" >"$log" 2>&1; then printf 'ok    %s\n' "$name"; return; fi
+  printf 'FAIL  %s\n' "$name"
+  if (( $(wc -l < "$log") > 150 )); then
+    head -n 50 "$log"; printf '\n... (cut; VERBOSE=1 shows all) ...\n\n'; tail -n 100 "$log"
+  else cat "$log"; fi
+  exit 1
+}
 {% if stack == 'node' %}
-step "lint";      npm run --if-present lint
-step "typecheck"; npm run --if-present typecheck
-step "test";      npm test
+step lint      npm run --if-present lint
+step typecheck npm run --if-present typecheck
+step test      npm test
 {%- elif stack == 'python' %}
-step "lint";      python -m ruff check .
-step "test";      python -m pytest -q
+step lint      python -m ruff check .
+step test      python -m pytest -q
 {%- elif stack == 'go' %}
-step "format";    test -z "$(gofmt -l .)" || { gofmt -l .; echo "run gofmt"; exit 1; }
-step "vet";       go vet ./...
-step "test";      go test ./...
+step format     bash -c 'test -z "$(gofmt -l .)" || { gofmt -l .; echo "run gofmt"; exit 1; }'
+step vet        go vet ./...
+step test       go test ./...
 {%- elif stack == 'rust' %}
-step "format";    cargo fmt --all --check
-step "lint";      cargo clippy --all-targets -- -D warnings
-step "test";      cargo test --all
+step format     cargo fmt --all --check
+step lint       cargo clippy --all-targets -- -D warnings
+step test       cargo test --all
 {%- else %}
 # HARNESS:UNCONFIGURED (delete this line and the two below once real checks are in)
 echo "harness/verify.sh has no checks yet: add this repo's lint and test commands." >&2
 exit 1
 {%- endif %}
 
-printf '\nverify: all checks passed\n'
+printf 'verify: all checks passed\n'

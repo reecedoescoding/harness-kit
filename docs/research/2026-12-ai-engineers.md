@@ -88,6 +88,11 @@ stuck:
 | Osmani's full set of 26 | Good, but overlaps what the kit has. Take ideas, not the whole set |
 | Superpowers' `subagent-driven-development` | Many agents at once (T2/T3). The kit waits for proof that it earns its cost |
 
+## What was done
+
+Everything under "Add" and "Add as options" went into kit 1.3.0, plus a
+quiet `verify.sh` that saves tokens (see `CHANGELOG.md`).
+
 ## Practical notes
 
 - Some Pocock skills above (`wait-what`, `retro`, `wizard`, `code-review`)

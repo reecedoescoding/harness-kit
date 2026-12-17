@@ -1,0 +1,13 @@
+diff --git a/SKILL.md b/SKILL.md
+index 9b22ff7..394b113 100644
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -8,7 +8,7 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
+ 
+ ## Steps
+ 
+-1. Call the Skill tool with `writing-for-agents` for the style guide to steering files.
++1. Keep steering files short: `AGENTS.md` is capped at 150 lines by `harness/lint.sh`, and a check that runs beats a new line of text. `AGENTS.md` and the harness are protected paths: propose changes for the human to approve, never apply them yourself.
+ 
+ 2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one.
+ 

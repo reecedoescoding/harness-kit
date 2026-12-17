@@ -41,6 +41,7 @@ assert "Bash(git push --force *)" in s["deny"], s["deny"]
 assert "Read(./.env)" in s["deny"]
 assert "Edit(./.github/**)" in s["ask"]
 assert "Bash(gh pr edit *)" in s["ask"] and "Bash(gh label *)" in s["ask"]
+assert "Bash(gh pr merge *)" in s["ask"] and "Bash(gh pr merge *)" not in s["deny"]
 PY
   fi
   if [[ -f .codex/rules/harness.rules ]]; then

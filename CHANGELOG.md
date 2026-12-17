@@ -10,6 +10,13 @@
 - A short `AGENTS.md` (with a `CLAUDE.md` pointer) at the kit's root sends an
   agent that opens this repo to the right instructions. It is not copied into
   projects.
+- Merge on request: type "merge" and the agent merges that pull request
+  once its checks are green. `gh pr merge` moves from the deny list to the
+  ask list, and `AGENTS.md` rule 1 says when it may run. Branch protection
+  still blocks a merge with red checks.
+- `AGENTS.md` gains a short "How to work" section with habits that hold for
+  any model: read before claiming, stay in scope, don't game tests, clean up
+  scratch files.
 
 ## 1.3.0 (2026-12-17)
 

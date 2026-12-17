@@ -1,0 +1,24 @@
+diff --git a/SKILL.md b/SKILL.md
+index 9b15cd1..9e9b80f 100644
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -1,7 +1,6 @@
+ ---
+ name: wait-what
+-description: "Stop. That last message did not land: re-pitch it."
+-disable-model-invocation: true
++description: "Use when the human seems lost: they ask what something means, say they don't understand, or your last answer leaned on jargon. Re-explains it simply. Also runs when they type /wait-what."
+ ---
+ 
+-Wait, I don't understand where you've got to here. Re-pitch that: give me a little bit of context, talk in ASD-STE100 Simplified Technical English, and use the ubiquitous language from `GLOSSARY.md` (follow `GLOSSARY-MAP.md` to the right one if the repo has more than one).
++Wait, I don't understand where you've got to here. Re-pitch that: give me a little bit of context, talk in ASD-STE100 Simplified Technical English, and assume I am not a programmer: explain any technical word you can't avoid. If the repo has a `GLOSSARY.md`, use its terms.
+diff --git a/agents/openai.yaml b/agents/openai.yaml
+index 6f7a9c3..6b2d7d8 100644
+--- a/agents/openai.yaml
++++ b/agents/openai.yaml
+@@ -2,4 +2,4 @@ interface:
+   display_name: "Wait What"
+   short_description: "Re-pitch that: simpler, with the context I'm missing"
+ policy:
+-  allow_implicit_invocation: false
++  allow_implicit_invocation: true

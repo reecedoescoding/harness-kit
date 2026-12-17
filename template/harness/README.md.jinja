@@ -7,7 +7,11 @@ Always start your agent inside this folder: its safety settings only load
 here.
 
 ## The loop for any change
-
+{% if include_skills %}
+You don't need to remember skill names: the agent's `start-here` skill picks
+the right one at each step and tells you which. The names below are there if
+you want to ask for one yourself.
+{% endif %}
 1. **Say what you want, then get grilled.**
 {%- if include_skills %} Ask the agent: "use the grill-me
    skill on: <your idea>". It asks questions until the idea is clear. Answer
@@ -23,12 +27,51 @@ here.
 4. **Check the evidence, not the claim.** The pull request must show the
    verify output. On GitHub, the three checks (verify, harness-guard,
    gitleaks) must be green.
-5. **You merge.** Agents never merge. If you are unsure, ask a second agent,
-   ideally a different model, to review the pull request first.
+5. **You merge.** Agents never merge. {% if include_skills %}Before you do, ask for "the code-review
+   skill": fresh agents check the change against the plan and explain any
+   problems in plain words.{% else %}If you are unsure, ask a second agent,
+   ideally a different model, to review the pull request first.{% endif %}
 
 For a bug, start with {% if include_skills %}"use the diagnosing-bugs skill on: <what went wrong>"{% else %}asking the agent to reproduce the bug with a failing test before fixing it{% endif %}.
 When a session gets long or muddled, {% if include_skills %}ask for "the handoff skill" and{% endif %} start a
 fresh session with the notes.
+{%- if include_skills %}
+
+Two the agent uses by itself, which you can also type to start them:
+
+- `/wait-what`: when you seem lost, the agent explains its last answer
+  again, simply.
+- `/retro`: after a long or bumpy session, the agent suggests changes to the
+  harness so the same mistake doesn't happen again. You approve each one.
+
+For anything only you can do (making accounts, copying keys from a
+website), ask for "the wizard skill": the agent writes a small script that
+walks you through it one step at a time.
+{%- endif %}
+
+## Saving tokens
+
+Tokens are what agent work costs. Most of the waste is the agent re-reading
+things it no longer needs.
+
+- **One task per session.** Start a fresh session for each new task. A long
+  session re-reads everything so far on every turn.
+- **Plans are the memory.** The plan in `docs/plans/` is ticked off as work
+  is done, so a fresh session only needs "carry on with the plan in
+  docs/plans/<name>.md".
+- **Don't paste huge logs.** Paste the error and a few lines around it.
+- `harness/verify.sh` already stays quiet when checks pass.
+
+## Keeping secrets safe
+
+An agent that reads a web page or an issue can be tricked by text hidden in
+it. So:
+
+- Never give an agent your real (production) passwords or API keys. Use test
+  accounts, with a spending limit, for anything an agent can reach.
+- Keep keys in `.env` files. Agents are told not to read them, and the
+  gitleaks check catches most that get committed by mistake.
+- Set a monthly spending cap in each AI provider's console.
 
 ## What the checks mean
 

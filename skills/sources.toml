@@ -9,7 +9,7 @@
 
 [repos.mattpocock]
 url = "https://github.com/mattpocock/skills"
-commit = "4cf254eb8ad1036500595515332f8b3030c25cce"
+commit = "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3"
 license = "MIT"
 copyright = "Copyright (c) 2026 Matt Pocock"
 
@@ -18,6 +18,21 @@ url = "https://github.com/obra/superpowers"
 commit = "522986dabe61efd8bee711a6ffe30df679cf6195"
 license = "MIT"
 copyright = "Copyright (c) 2025 Jesse Vincent"
+
+[repos.anthropic]
+url = "https://github.com/anthropics/skills"
+commit = "c82f95bc9d46711013adb11f692bcd915f559ce0"
+license = "Apache-2.0"
+copyright = "Copyright 2026 Anthropic, PBC"
+# No licence at the repo root: each open-source skill carries its own.
+license_file = "skills/frontend-design/LICENSE.txt"
+
+# Skills the kit writes itself (skills/local/<name>) use repo = "kit".
+
+[[skills]]
+name = "start-here"
+repo = "kit"
+why = "Picks the right skill for where the work is, so you never need to remember names."
 
 [[skills]]
 name = "grill-me"
@@ -66,3 +81,41 @@ name = "teach"
 repo = "mattpocock"
 path = "skills/productivity/teach"
 why = "Teaches you a topic over several sessions. Run it in a separate learning folder, not in a project."
+
+[[skills]]
+name = "code-review"
+repo = "mattpocock"
+path = "skills/engineering/code-review"
+why = "Before a pull request: fresh agents check the change against the plan and good practice."
+
+[[skills]]
+name = "wait-what"
+repo = "mattpocock"
+path = "skills/productivity/wait-what"
+why = "When an answer made no sense, the agent explains it again, simply. Runs by itself when you seem lost, or type /wait-what."
+
+[[skills]]
+name = "retro"
+repo = "mattpocock"
+path = "skills/engineering/retro"
+why = "After a bumpy session, the agent suggests harness fixes so mistakes don't repeat. You approve each one. Runs by itself, or type /retro."
+
+[[skills]]
+name = "wizard"
+repo = "mattpocock"
+path = "skills/engineering/wizard"
+why = "Turns steps only you can do (accounts, keys, dashboards) into a script that walks you through them."
+
+[[skills]]
+name = "frontend-design"
+repo = "anthropic"
+path = "skills/frontend-design"
+when = "web_ui"
+why = "Building screens: deliberate design choices instead of the generic AI look."
+
+[[skills]]
+name = "webapp-testing"
+repo = "anthropic"
+path = "skills/webapp-testing"
+when = "web_ui"
+why = "Lets the agent open the app in a real browser and check it works."

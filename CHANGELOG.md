@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.3.0 (2026-12-17)
+
+More hand-holding and fewer wasted tokens, from a survey of what well-known
+AI engineers publish (`docs/research/2026-12-ai-engineers.md`).
+
+- New skill `start-here` (the kit's own): the agent picks the right skill
+  at each stage, so the human never has to know the names. `AGENTS.md` now
+  starts every task with it.
+- New skills from mattpocock/skills (pin moved forward; the six skills
+  already shipped are unchanged upstream): `code-review` (fresh agents check
+  a change against the plan), `wizard` (a guided script for human-only
+  steps), `wait-what` and `retro`. Patches point `code-review` at
+  `docs/plans/` instead of an issue tracker, make `retro` propose harness
+  changes rather than apply them, and let the agent start `wait-what` (when
+  the human seems lost) and `retro` (after a bumpy session) by itself, so
+  nobody has to remember a slash command.
+- New question `web_ui`: adds Anthropic's `frontend-design` and
+  `webapp-testing` skills.
+- `writing-plans`: tick each step and commit the plan as it is done, so a
+  fresh session can carry on from it.
+- New projects: `harness/verify.sh` prints one line per passing check and
+  the output only for a failure (`VERBOSE=1` for everything). An existing
+  project keeps its own `verify.sh`; copy the `step` helper from the kit's
+  `template/harness/verify.sh.jinja` to get the same.
+- `harness/README.md`: sections on saving tokens and keeping secrets safe.
+
 ## 1.2.1 (2026-12-15)
 
 - `v1` becomes a branch instead of a moving tag. Copier recorded the moving

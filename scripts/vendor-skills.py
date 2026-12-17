@@ -9,7 +9,10 @@
                                                  # upstream since their pin
 
 Sources and pins live in skills/sources.toml; local changes live in
-skills/patches/<name>.patch (applied with `git apply`). Standard library only.
+skills/patches/<name>.patch (applied with `git apply`). Skills the kit writes
+itself live in skills/local/<name> and use `repo = "kit"`. A skill with
+`when = "<copier answer>"` is only copied into projects that answered yes.
+Standard library only.
 """
 
 from __future__ import annotations
@@ -26,6 +29,7 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parent.parent
 SOURCES = KIT / "skills" / "sources.toml"
 PATCHES = KIT / "skills" / "patches"
+LOCAL = KIT / "skills" / "local"
 DEST = KIT / "template" / "{% if include_skills %}.agents{% endif %}" / "skills"
 LICENSE_NAMES = ("LICENSE", "LICENSE.md", "LICENSE.txt")
 
@@ -66,14 +70,15 @@ def build(cfg: dict, out: Path) -> None:
         roots = {}
         for key, repo in cfg["repos"].items():
             roots[key] = fetch(repo["url"], repo["commit"], Path(tmp) / key)
-            lic = next((roots[key] / n for n in LICENSE_NAMES if (roots[key] / n).exists()), None)
+            names = [repo["license_file"]] if "license_file" in repo else LICENSE_NAMES
+            lic = next((roots[key] / n for n in names if (roots[key] / n).exists()), None)
             if lic is None:
                 sys.exit(f"{key}: no licence file upstream; refusing to copy its skills")
             (out / "LICENSES").mkdir(exist_ok=True)
             shutil.copy(lic, out / "LICENSES" / f"{key}.txt")
 
         for skill in cfg["skills"]:
-            src = roots[skill["repo"]] / skill["path"]
+            src = LOCAL / skill["name"] if skill["repo"] == "kit" else roots[skill["repo"]] / skill["path"]
             if not (src / "SKILL.md").exists():
                 sys.exit(f"{skill['name']}: no SKILL.md at {skill['path']}")
             # Patch in a scratch copy outside any git repo: inside one,
@@ -83,16 +88,17 @@ def build(cfg: dict, out: Path) -> None:
             patch = PATCHES / f"{skill['name']}.patch"
             if patch.exists():
                 subprocess.run(["git", "apply", "--verbose", str(patch)], cwd=stage, check=True)
-            shutil.copytree(stage, out / skill["name"])
+            shutil.copytree(stage, out / dest_name(skill))
 
-    rows = []
+    rows, optional = [], []
     for skill in cfg["skills"]:
-        repo = cfg["repos"][skill["repo"]]
-        patched = " (adapted, see kit patch)" if (PATCHES / f"{skill['name']}.patch").exists() else ""
-        rows.append(
-            f"| `{skill['name']}` | {skill['why']} | "
-            f"[{github_slug(repo['url'])}]({repo['url']}/tree/{repo['commit'][:12]}/{skill['path']}){patched} |"
-        )
+        if skill["repo"] == "kit":
+            source = "harness-kit"
+        else:
+            repo = cfg["repos"][skill["repo"]]
+            patched = " (adapted, see kit patch)" if (PATCHES / f"{skill['name']}.patch").exists() else ""
+            source = f"[{github_slug(repo['url'])}]({repo['url']}/tree/{repo['commit'][:12]}/{skill['path']}){patched}"
+        (optional if "when" in skill else rows).append(f"| `{skill['name']}` | {skill['why']} | {source} |")
     credits = "\n".join(
         f"- **{github_slug(r['url'])}**: {r['license']}, {r['copyright']}. Full text in `LICENSES/{k}.txt`."
         for k, r in cfg["repos"].items()
@@ -106,11 +112,25 @@ def build(cfg: dict, out: Path) -> None:
         "These come from harness-kit, which pins each one to a reviewed upstream\n"
         "version. Do not edit them here: `copier update` replaces this folder.\n"
         "Add a project-only skill in a new folder with a name of its own.\n\n"
-        "To use one, ask your agent by name, for example: \"use the grill-me skill\".\n\n"
+        "You don't need to remember names: `start-here` tells the agent which one\n"
+        "fits. You can still ask for one by name, for example: \"use the grill-me\n"
+        "skill\".\n\n"
         "| Skill | What it is for | Source |\n| --- | --- | --- |\n"
         + "\n".join(rows)
+        + (
+            "\n\nOnly in projects with a web interface (Copier question `web_ui`):\n\n"
+            "| Skill | What it is for | Source |\n| --- | --- | --- |\n" + "\n".join(optional)
+            if optional else ""
+        )
         + "\n\n## Credits\n\n" + credits + "\n"
     )
+
+
+def dest_name(skill: dict) -> str:
+    """Folder name in the template; Copier drops it when the answer is no."""
+    if "when" in skill:
+        return f"{{% if {skill['when']} %}}{skill['name']}{{% endif %}}"
+    return skill["name"]
 
 
 def same_tree(a: Path, b: Path) -> list[str]:

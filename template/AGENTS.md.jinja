@@ -8,6 +8,8 @@ point here. Keep it short: under 150 lines including pointer files, checked by
 ## Commands
 
 - Verify everything: `bash harness/verify.sh`. CI runs the same command.
+  It prints one line per passing check and full output only for a failure;
+  `VERBOSE=1` shows everything. Don't re-run checks just to see more output.
 - Check the harness itself: `bash harness/lint.sh`.
 
 ## Hard rules
@@ -33,11 +35,12 @@ point here. Keep it short: under 150 lines including pointer files, checked by
 {%- if include_skills %}
 ## Skills and plans
 
-- Skills live in `.agents/skills/` (see its README). Use them when they fit:
-  `grill-me` before building something new, `writing-plans` for anything
-  over one step, `tdd` while building, `diagnosing-bugs` for bugs, and
-  `verification-before-completion` before saying "done".
-- Plans go in `docs/plans/YYYY-MM-DD-<name>.md`, whatever a skill says.
+- Skills live in `.agents/skills/`. Start every task with `start-here`: it
+  picks the skill for each stage, so the human never has to.
+- Plans go in `docs/plans/YYYY-MM-DD-<name>.md`, whatever a skill says. Tick
+  each step as it is done, so a fresh session can carry on from the plan.
+- One task per session. When a session gets long, use `handoff` and suggest
+  a fresh session rather than carrying on.
 {% endif %}
 These rules are also enforced in code (branch protection, CI and agent
 permission files), so breaking one will fail rather than slip through.

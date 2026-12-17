@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- Setup by asking: tell any agent "Set up a new project called <name>.
-  Follow docs/NEW-PROJECT.md in reecedoescoding/harness-kit". That file is now
+- Setup by asking: tell any agent "Set up a new project called <name> by
+  following <link to docs/NEW-PROJECT.md>". The kit repo is now public, so
+  any agent can read the link. That file is now
   step-by-step instructions for the agent (questions to ask, exact commands,
   when to get a yes), not a note to paste.
 - A short `AGENTS.md` (with a `CLAUDE.md` pointer) at the kit's root sends an

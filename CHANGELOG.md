@@ -5,6 +5,8 @@
 Agents can merge when you type "merge", and ship kit changes when you say
 "ship". Four working habits that hold for any model.
 
+- The kit tags its own releases: a `release-tag` workflow creates `vX.Y.Z`
+  from the top `CHANGELOG.md` heading once `kit-ci` passes on `main`.
 - Setup by asking: tell any agent "Set up a new project called <name> by
   following <link to docs/NEW-PROJECT.md>". The kit repo is now public, so
   any agent can read the link. That file is now

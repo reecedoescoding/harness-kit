@@ -15,9 +15,8 @@ request template that asks for evidence.
 
 **New here?** To start a project, open a chat with your coding agent and say:
 
-> Set up a new project called <name>. Follow docs/NEW-PROJECT.md in the
-> GitHub repo reecedoescoding/harness-kit (it is private, so read it with
-> the gh CLI).
+> Set up a new project called <name> by following
+> https://github.com/reecedoescoding/harness-kit/blob/main/docs/NEW-PROJECT.md
 
 The agent does the rest and explains each step. The plain-English guide is
 [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md).

@@ -3,8 +3,8 @@
 **For the human:** start a chat with your agent anywhere and say:
 
 ```text
-Set up a new project called <name>. Follow docs/NEW-PROJECT.md in the GitHub
-repo reecedoescoding/harness-kit (it is private, so read it with the gh CLI).
+Set up a new project called <name> by following
+https://github.com/reecedoescoding/harness-kit/blob/main/docs/NEW-PROJECT.md
 ```
 
 Everything below is for the agent.
@@ -24,9 +24,8 @@ Throughout:
   skip a step.
 - Don't build anything in this session. Setup ends at step 7.
 
-To read this repo (it is private): `gh api
-repos/reecedoescoding/harness-kit/contents/<path> -H "Accept:
-application/vnd.github.raw"`.
+To read other files in this repo, open
+`https://raw.githubusercontent.com/reecedoescoding/harness-kit/main/<path>`.
 
 ### 1. Ask two questions
 

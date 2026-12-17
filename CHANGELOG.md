@@ -11,9 +11,11 @@ AI engineers publish (`docs/research/2026-12-ai-engineers.md`).
 - New skills from mattpocock/skills (pin moved forward; the six skills
   already shipped are unchanged upstream): `code-review` (fresh agents check
   a change against the plan), `wizard` (a guided script for human-only
-  steps), and `/wait-what` and `/retro`, which run only when typed. Patches
-  point `code-review` at `docs/plans/` instead of an issue tracker, and make
-  `retro` propose harness changes rather than apply them.
+  steps), `wait-what` and `retro`. Patches point `code-review` at
+  `docs/plans/` instead of an issue tracker, make `retro` propose harness
+  changes rather than apply them, and let the agent start `wait-what` (when
+  the human seems lost) and `retro` (after a bumpy session) by itself, so
+  nobody has to remember a slash command.
 - New question `web_ui`: adds Anthropic's `frontend-design` and
   `webapp-testing` skills.
 - `writing-plans`: tick each step and commit the plan as it is done, so a

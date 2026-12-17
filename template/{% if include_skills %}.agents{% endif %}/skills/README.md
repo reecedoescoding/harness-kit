@@ -11,7 +11,7 @@ Add a project-only skill in a new folder with a name of its own.
 
 You don't need to remember names: `start-here` tells the agent which one
 fits. You can still ask for one by name, for example: "use the grill-me
-skill". Skills marked /name only run when you type that.
+skill".
 
 | Skill | What it is for | Source |
 | --- | --- | --- |
@@ -25,8 +25,8 @@ skill". Skills marked /name only run when you type that.
 | `handoff` | Writes notes so a fresh agent session can carry on the work. | [mattpocock/skills](https://github.com/mattpocock/skills/tree/0cf239c83ccd/skills/productivity/handoff) |
 | `teach` | Teaches you a topic over several sessions. Run it in a separate learning folder, not in a project. | [mattpocock/skills](https://github.com/mattpocock/skills/tree/0cf239c83ccd/skills/productivity/teach) |
 | `code-review` | Before a pull request: fresh agents check the change against the plan and good practice. | [mattpocock/skills](https://github.com/mattpocock/skills/tree/0cf239c83ccd/skills/engineering/code-review) (adapted, see kit patch) |
-| `wait-what` | Type /wait-what when an answer made no sense: the agent explains it again, simply. | [mattpocock/skills](https://github.com/mattpocock/skills/tree/0cf239c83ccd/skills/productivity/wait-what) (adapted, see kit patch) |
-| `retro` | Type /retro after a session: the agent suggests harness fixes so mistakes don't repeat. You approve each one. | [mattpocock/skills](https://github.com/mattpocock/skills/tree/0cf239c83ccd/skills/engineering/retro) (adapted, see kit patch) |
+| `wait-what` | When an answer made no sense, the agent explains it again, simply. Runs by itself when you seem lost, or type /wait-what. | [mattpocock/skills](https://github.com/mattpocock/skills/tree/0cf239c83ccd/skills/productivity/wait-what) (adapted, see kit patch) |
+| `retro` | After a bumpy session, the agent suggests harness fixes so mistakes don't repeat. You approve each one. Runs by itself, or type /retro. | [mattpocock/skills](https://github.com/mattpocock/skills/tree/0cf239c83ccd/skills/engineering/retro) (adapted, see kit patch) |
 | `wizard` | Turns steps only you can do (accounts, keys, dashboards) into a script that walks you through them. | [mattpocock/skills](https://github.com/mattpocock/skills/tree/0cf239c83ccd/skills/engineering/wizard) |
 
 Only in projects with a web interface (Copier question `web_ui`):

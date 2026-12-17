@@ -123,12 +123,12 @@ one of its own. The reasons for each pick are in
 | `wizard` | Steps only a human can do: the agent writes a script that walks you through them |
 | `handoff` | A session is long or muddled: write notes for a fresh one |
 | `teach` | You want to learn a topic (run it in a separate learning folder) |
-| `/wait-what` (you type it) | An answer made no sense: the agent explains it again, simply |
-| `/retro` (you type it) | After a session: the agent suggests harness fixes for you to approve |
+| `wait-what` | You seem lost: the agent explains its last answer again, simply |
+| `retro` | After a bumpy session: the agent suggests harness fixes for you to approve |
 | `frontend-design`, `webapp-testing` | Web projects only (`web_ui`): better design, and checking it in a real browser |
 
-`/wait-what` and `/retro` only run when you type them, so they cost no
-tokens until then.
+The agent starts every skill by itself when it fits; you can also type
+`/wait-what` or `/retro` to start those two.
 
 How they are kept safe and current:
 

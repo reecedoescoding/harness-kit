@@ -1,8 +1,16 @@
 diff --git a/SKILL.md b/SKILL.md
-index 9b22ff7..394b113 100644
+index 9b22ff7..a8f9876 100644
 --- a/SKILL.md
 +++ b/SKILL.md
-@@ -8,7 +8,7 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
+@@ -1,14 +1,13 @@
+ ---
+ name: retro
+-description: "Conduct a retrospective on a coding session."
+-disable-model-invocation: true
++description: "Use at the end of a long or bumpy session (repeated failures, the human correcting you, time lost searching), before handoff. Suggests harness fixes for the human to approve. Also runs when they type /retro."
+ ---
+ 
+ The user has asked for a **retrospective**. You are suggesting improvements to the coding agent's **environment** to improve future runs.
  
  ## Steps
  
@@ -11,3 +19,13 @@ index 9b22ff7..394b113 100644
  
  2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one.
  
+diff --git a/agents/openai.yaml b/agents/openai.yaml
+index a2f0bac..b6e7a75 100644
+--- a/agents/openai.yaml
++++ b/agents/openai.yaml
+@@ -2,4 +2,4 @@ interface:
+   display_name: "Retro"
+   short_description: "Conduct a retrospective on a coding session."
+ policy:
+-  allow_implicit_invocation: false
++  allow_implicit_invocation: true

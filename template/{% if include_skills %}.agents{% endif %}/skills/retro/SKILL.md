@@ -1,7 +1,6 @@
 ---
 name: retro
-description: "Conduct a retrospective on a coding session."
-disable-model-invocation: true
+description: "Use at the end of a long or bumpy session (repeated failures, the human correcting you, time lost searching), before handoff. Suggests harness fixes for the human to approve. Also runs when they type /retro."
 ---
 
 The user has asked for a **retrospective**. You are suggesting improvements to the coding agent's **environment** to improve future runs.

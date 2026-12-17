@@ -114,7 +114,7 @@ def build(cfg: dict, out: Path) -> None:
         "Add a project-only skill in a new folder with a name of its own.\n\n"
         "You don't need to remember names: `start-here` tells the agent which one\n"
         "fits. You can still ask for one by name, for example: \"use the grill-me\n"
-        "skill\". Skills marked /name only run when you type that.\n\n"
+        "skill\".\n\n"
         "| Skill | What it is for | Source |\n| --- | --- | --- |\n"
         + "\n".join(rows)
         + (

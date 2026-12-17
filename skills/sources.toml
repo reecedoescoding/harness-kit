@@ -92,13 +92,13 @@ why = "Before a pull request: fresh agents check the change against the plan and
 name = "wait-what"
 repo = "mattpocock"
 path = "skills/productivity/wait-what"
-why = "Type /wait-what when an answer made no sense: the agent explains it again, simply."
+why = "When an answer made no sense, the agent explains it again, simply. Runs by itself when you seem lost, or type /wait-what."
 
 [[skills]]
 name = "retro"
 repo = "mattpocock"
 path = "skills/engineering/retro"
-why = "Type /retro after a session: the agent suggests harness fixes so mistakes don't repeat. You approve each one."
+why = "After a bumpy session, the agent suggests harness fixes so mistakes don't repeat. You approve each one. Runs by itself, or type /retro."
 
 [[skills]]
 name = "wizard"

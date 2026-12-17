@@ -19,12 +19,9 @@ When they ask you to decide, give one recommendation, not a list of options.
 | Built, before opening the pull request | `code-review`, against the default branch and the plan |
 | Screens or pages (only if installed) | `frontend-design`, then check them with `webapp-testing` |
 | Steps only the human can do (accounts, keys, dashboards) | `wizard` |
+| The human seems lost or asks what something means | `wait-what` |
+| A long or bumpy session is ending | `retro`, then `handoff` |
 | The session is long or muddled | `handoff`, then a fresh session |
 
 Skip `grill-me` and `writing-plans` for tiny tasks (a typo, a one-line
 change), and say that you skipped them.
-
-Only the human can start these, so suggest them at the right moment:
-
-- `/wait-what` when they seem lost: it re-explains your last answer simply.
-- `/retro` at the end of a long or bumpy session: it suggests harness fixes.

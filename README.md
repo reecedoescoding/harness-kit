@@ -13,7 +13,14 @@ It also ships a small set of reviewed **starter skills** (playbooks agents
 load when a task needs them), a plain-English guide for the human, and a pull
 request template that asks for evidence.
 
-**New here? Start with [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md).**
+**New here?** To start a project, open a chat with your coding agent and say:
+
+> Set up a new project called <name>. Follow docs/NEW-PROJECT.md in the
+> GitHub repo reecedoescoding/harness-kit (it is private, so read it with
+> the gh CLI).
+
+The agent does the rest and explains each step. The plain-English guide is
+[docs/GETTING-STARTED.md](docs/GETTING-STARTED.md).
 
 The controls are **T0**: one agent plus a harness. Agent reviewers, parallel
 readers and orchestration (T1 and up) are deliberately left out until a pilot

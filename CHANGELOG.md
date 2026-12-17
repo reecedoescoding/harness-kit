@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Setup by asking: tell any agent "Set up a new project called <name>.
+  Follow docs/NEW-PROJECT.md in reecedoescoding/harness-kit". That file is now
+  step-by-step instructions for the agent (questions to ask, exact commands,
+  when to get a yes), not a note to paste.
+- A short `AGENTS.md` (with a `CLAUDE.md` pointer) at the kit's root sends an
+  agent that opens this repo to the right instructions. It is not copied into
+  projects.
+
 ## 1.3.0 (2026-12-17)
 
 More hand-holding and fewer wasted tokens, from a survey of what well-known

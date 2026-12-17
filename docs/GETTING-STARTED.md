@@ -19,6 +19,18 @@ You need three tools. Install them once and you are done.
 
 ## Start a new project
 
+**The easy way:** open a chat with your coding agent, anywhere, and say:
+
+```text
+Set up a new project called my-app. Follow docs/NEW-PROJECT.md in the
+GitHub repo reecedoescoding/harness-kit (it is private, so read it with the
+gh CLI).
+```
+
+The agent checks your tools, creates the repo, adds the harness, and
+explains each step before it runs it. The rest of this section is the same
+thing by hand, if you'd rather.
+
 Replace `my-app` with your project's name.
 
 ```bash

@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 (2026-12-17)
+
+Agents can merge when you type "merge", and ship kit changes when you say
+"ship". Four working habits that hold for any model.
 
 - Setup by asking: tell any agent "Set up a new project called <name> by
   following <link to docs/NEW-PROJECT.md>". The kit repo is now public, so

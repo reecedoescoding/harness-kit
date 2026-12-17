@@ -27,7 +27,8 @@ asking again, and stop at the first failure:
 2. Release: in `CHANGELOG.md`, rename "Unreleased" to the new version and
    today's date (patch for fixes, minor for anything new). A change that
    breaks existing projects (renamed inputs or check names) is `v2`: stop
-   and ask. Commit to `main`, tag `vX.Y.Z`, push the tag, then
+   and ask. Commit to `main` and push. The `release-tag` workflow tags
+   `vX.Y.Z` once `kit-ci` passes: wait for the tag, then
    `git push origin main:v1`. Never move or delete an existing tag.
 3. Update projects: find repos with a `.copier-answers.yml` that points at
    this kit (`gh api -X GET search/code -f q='harness-kit

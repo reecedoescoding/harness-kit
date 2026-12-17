@@ -284,12 +284,14 @@ Rules for changing the kit:
   `kit_*`. These are not questions, so every `copier update` refreshes them.
 - Prefer a check that runs over a new line in `AGENTS.md`.
 
-Releasing: merge to `main`, note the change in `CHANGELOG.md`, tag `vX.Y.Z`,
-then move the `v1` branch forward so repos calling `@v1` get it:
+Releasing: on `main`, rename "Unreleased" in `CHANGELOG.md` to the new
+version, for example `## 1.2.1 (2026-12-17)`, and push. When `kit-ci` passes,
+the `release-tag` workflow tags `v1.2.1` by itself (cloud agent sessions
+cannot push tags). Once the tag is there, move the `v1` branch forward so
+repos calling `@v1` get it:
 
 ```bash
 git switch main && git pull
-git tag v1.2.1 && git push origin v1.2.1
 git push origin main:v1          # moves the v1 branch; never a v1 tag
 ```
 

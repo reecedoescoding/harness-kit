@@ -61,7 +61,7 @@ flowchart TD
   J -- "Yes" --> K["You add the harness-change label,<br/>only if you meant it"]
   J -- "No" --> L["You review the evidence"]
   K --> L
-  L --> M(["You merge. Agents never do."])
+  L --> M(["You merge, or type merge<br/>and the agent does it"])
 ```
 
 ## What you get
@@ -245,8 +245,11 @@ Known limits, stated plainly:
   account. Until then the agents are told never to add the label, and
   `gh label` and `gh pr edit` need a human yes, but an agent could still pass
   `--label` when it creates a PR.
-- The same goes for merging: with your token, an agent can merge a green PR.
-  Only `--require-review` with a separate bot account stops that.
+- Merging: agents merge only when you type "merge" for that PR, and
+  `gh pr merge` needs a permission yes. Branch protection (including admins)
+  still refuses a merge while a required check is red. With your token an
+  agent could merge without being asked; only `--require-review` with a
+  separate bot account stops that.
 - Agent permission files (`.claude/`, `.codex/`) only load when the agent is
   started inside the repo's folder. Started elsewhere, it gets none of the
   deny or ask rules.

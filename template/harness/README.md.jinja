@@ -27,7 +27,8 @@ you want to ask for one yourself.
 4. **Check the evidence, not the claim.** The pull request must show the
    verify output. On GitHub, the three checks (verify, harness-guard,
    gitleaks) must be green.
-5. **You merge.** Agents never merge. {% if include_skills %}Before you do, ask for "the code-review
+5. **You merge**, or type "merge" and the agent merges once the checks are
+   green. Agents never merge on their own. {% if include_skills %}Before you do, ask for "the code-review
    skill": fresh agents check the change against the plan and explain any
    problems in plain words.{% else %}If you are unsure, ask a second agent,
    ideally a different model, to review the pull request first.{% endif %}

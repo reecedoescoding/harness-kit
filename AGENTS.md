@@ -14,3 +14,28 @@ projects.
 - **Working on the kit itself?** Read "Working on the kit" in `README.md`.
   Before a pull request, run `bash tests/render.sh` and
   `python3 scripts/vendor-skills.py --check`.
+
+## Shipping a kit change
+
+When the human says "ship" (or "ship it", "release it"), they approve every
+step below for the changes on the current branch. Do them in order, without
+asking again, and stop at the first failure:
+
+1. Open a pull request into `main` (if none is open) and wait for `kit-ci`.
+   `main` has no branch protection, so check the result yourself: merge only
+   when every check is green. Squash-merge it.
+2. Release: in `CHANGELOG.md`, rename "Unreleased" to the new version and
+   today's date (patch for fixes, minor for anything new). A change that
+   breaks existing projects (renamed inputs or check names) is `v2`: stop
+   and ask. Commit to `main`, tag `vX.Y.Z`, push the tag, then
+   `git push origin main:v1`. Never move or delete an existing tag.
+3. Update projects: find repos with a `.copier-answers.yml` that points at
+   this kit (`gh api -X GET search/code -f q='harness-kit
+   filename:.copier-answers.yml'`). In each, on a new branch, run
+   `copier update --defaults`, keep the project's own edits when there is a
+   conflict, run `bash harness/verify.sh` and `bash harness/lint.sh`, and
+   open a pull request. Merge it when its checks are green; if they are not,
+   leave it open and say why.
+4. Report one line per repo: merged, left open (and why), or skipped.
+
+Never use `--admin`, force-push, or skip a failing check to finish.

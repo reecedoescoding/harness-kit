@@ -157,7 +157,6 @@ kit_deny_commands:
     - git filter-branch
     - git filter-repo
     - git push origin {{ default_branch }}
-    - gh pr merge
     - gh repo delete
     - gh secret
     - gh api -X DELETE
@@ -179,6 +178,7 @@ kit_ask_commands:
     - gh release
     - gh label
     - gh pr edit
+    - gh pr merge
 
 # Files agents must not read (secrets). Claude Code only; other agents rely on
 # the sandbox and on secrets never being in the worktree.

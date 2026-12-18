@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.0 (2026-12-18)
 
 Changes from Anthropic's "Rethinking Claude Code best practices" (December
 2026), kept agent-neutral: the shared files work for every agent, and the

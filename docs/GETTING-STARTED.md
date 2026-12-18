@@ -92,6 +92,10 @@ then ask the agent to set up the project and fill in `harness/verify.sh` with
 real checks, as its first task. From then on, follow the loop in
 `harness/README.md` inside your project.
 
+Once the project has some shape, fill in `REVIEW.md`: a few lines on what a
+serious bug would mean for this project. Every reviewer, agent or human,
+reads it first. Your agent can draft it if you describe what worries you.
+
 Always start your agent inside the project's folder. Its safety settings
 (the commands it must never run, the files it must ask about) only load
 there; started anywhere else, it never sees them.

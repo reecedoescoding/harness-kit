@@ -18,6 +18,9 @@ render() {
 
   bash harness/lint.sh || fail "harness lint"
   shellcheck --severity=warning harness/*.sh || fail "shellcheck"
+  if [[ -d .claude/hooks ]]; then shellcheck --severity=warning .claude/hooks/*.sh || fail "shellcheck hooks"; fi
+  # Shared by every agent, so present whichever agents were picked.
+  [[ -f harness/stop-check.sh && -f REVIEW.md ]] || fail "stop-check.sh / REVIEW.md"
   actionlint -shellcheck= .github/workflows/*.yml || fail "actionlint"
   [[ -x harness/verify.sh ]] || fail "verify.sh not executable"
   grep -q '^# Written by Copier' .copier-answers.yml || fail "answers file"
@@ -38,11 +41,19 @@ render() {
 import json
 s = json.load(open(".claude/settings.json"))["permissions"]
 assert "Bash(git push --force *)" in s["deny"], s["deny"]
+assert "Bash(git reset --hard)" in s["deny"] and "Bash(git reset --hard *)" in s["deny"]
+assert "Bash(git checkout -- *)" in s["deny"] and "Bash(git stash drop *)" in s["deny"]
+assert not any("reset --hard" in r or "git clean" in r for r in s["ask"]), s["ask"]
+assert "Edit(./.claude/hooks/**)" in s["deny"] and "Edit(./.claude/settings.json)" in s["deny"]
+assert "Edit(./REVIEW.md)" in s["ask"]
 assert "Read(./.env)" in s["deny"]
 assert "Edit(./.github/**)" in s["ask"]
 assert "Bash(gh pr edit *)" in s["ask"] and "Bash(gh label *)" in s["ask"]
 assert "Bash(gh pr merge *)" in s["ask"] and "Bash(gh pr merge *)" not in s["deny"]
+stop = json.load(open(".claude/settings.json"))["hooks"]["Stop"][0]["hooks"][0]
+assert stop["type"] == "command" and ".claude/hooks/on-stop.sh" in stop["command"], stop
 PY
+    [[ -f .claude/hooks/on-stop.sh ]] || fail "Claude stop hook script"
   fi
   if [[ -f .codex/rules/harness.rules ]]; then
     # Starlark is a Python subset: load the rules with a stub prefix_rule.
@@ -53,6 +64,8 @@ def prefix_rule(pattern, decision="allow", justification="", match=(), not_match
     rules.append((pattern, decision))
 exec(open(".codex/rules/harness.rules").read(), {"prefix_rule": prefix_rule})
 assert (["git", "push", "--force"], "forbidden") in rules, rules
+assert (["git", "reset", "--hard"], "forbidden") in rules, rules
+assert (["git", "checkout", "--"], "forbidden") in rules, rules
 PY
   fi
   cd "$KIT"
@@ -82,6 +95,7 @@ grep -q 'npm ci' "$d/orca.yaml" || fail "orca setup"
 render python-minimal -d stack=python -d 'agents=["other"]' -d use_orca=false -d include_skills=false
 d="$OUT/python-minimal"
 [[ ! -e $d/.claude && ! -e $d/.codex && ! -e $d/CLAUDE.md && ! -e $d/orca.yaml && ! -e $d/.agents ]] || fail "optional files leaked"
+grep -q '.claude/hooks/' "$d/harness/policy/commands.md" || fail "deny-edit list for other agents"
 grep -q 'grill-me' "$d/AGENTS.md" && fail "skills section without skills"
 
 render go -d stack=go
@@ -97,6 +111,27 @@ grep -q '^ok    pass' <<<"$out" || fail "no ok line"
 echo 'step broken bash -c "echo why-it-broke; exit 3"' >> harness/verify.sh
 out=$(bash harness/verify.sh) && fail "failing step passed"
 grep -q 'why-it-broke' <<<"$out" || fail "failure output hidden"
+
+# Stop check: verify still fails here. The Claude hook sends Claude back
+# once (exit 2, reason on stderr), then lets it stop (exit 0) on the second.
+name=stop-check
+hook() { CLAUDE_CODE_REMOTE=${REMOTE:-true} CLAUDE_PROJECT_DIR=$PWD bash .claude/hooks/on-stop.sh; }
+rc=0; out=$(hook 2>"$OUT/stderr") || rc=$?
+[[ $rc == 2 ]] || fail "first failing stop: exit $rc, want 2"
+grep -q 'why-it-broke' "$OUT/stderr" || fail "stop hook hid the failure"
+grep -q 'Checks failed' <<<"$out" || fail "stop hook stdout"
+rc=0; out=$(hook 2>/dev/null) || rc=$?
+[[ $rc == 0 ]] && grep -q systemMessage <<<"$out" || fail "second failing stop: exit $rc, want 0 with a message"
+rc=0; REMOTE=false hook >/dev/null 2>&1 || rc=$?
+[[ $rc == 0 ]] || fail "stop hook ran outside the cloud"
+# The shared script alone, as any agent's hook would call it.
+rc=0; bash harness/stop-check.sh 2>/dev/null || rc=$?
+[[ $rc == 1 ]] || fail "stop-check.sh first failure: exit $rc, want 1"
+rc=0; bash harness/stop-check.sh 2>/dev/null || rc=$?
+[[ $rc == 3 ]] || fail "stop-check.sh second failure: exit $rc, want 3"
+sed -i '/^step broken/d' harness/verify.sh
+bash harness/stop-check.sh 2>/dev/null || fail "stop-check.sh with passing verify"
+[[ ! -e .git/harness-stop-tries ]] || fail "tries counter left behind"
 cd "$KIT"
 render rust -d stack=rust -d default_branch=trunk
 grep -q 'branches: \[trunk\]' "$OUT/rust/.github/workflows/harness.yml" || fail "default branch"

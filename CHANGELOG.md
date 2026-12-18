@@ -1,5 +1,38 @@
 # Changelog
 
+## Unreleased
+
+Changes from Anthropic's "Rethinking Claude Code best practices" (December
+2026), kept agent-neutral: the shared files work for every agent, and the
+Claude Code pieces are optional extras on top.
+
+- Stop check: `harness/stop-check.sh` runs `verify.sh` when an agent says it
+  is finished, and sends it back if anything fails. After two failures it
+  lets the agent stop and report BLOCKED, matching `AGENTS.md` rule 9. Any
+  agent's hook can call it; Claude Code projects get a Stop hook
+  (`.claude/hooks/on-stop.sh`) that runs it in cloud sessions.
+- Commands that throw away uncommitted work are denied for every agent:
+  `git reset --hard`, `git checkout --`, `git restore`, `git stash drop`,
+  `git stash clear`, `git clean`. `git reset --hard` and `git clean` move from
+  the ask list, since an ask in the repo leaves a cloud session waiting.
+- Claude Code may not edit the files that decide what passes: the hook, its
+  own settings, `.codex/rules/`, `harness/stop-check.sh` and
+  `harness/lint.sh`. They are listed under "Never edit" in
+  `harness/policy/commands.md` for other agents, and the guard check still
+  flags them for everyone.
+- `REVIEW.md`: a short file the project owns, saying what a serious bug means
+  here and capping style nits at five. It is a protected path, and the
+  `code-review` skill reads it first. `harness/lint.sh` warns while its
+  placeholders are still in.
+- Branch protection from `harness/setup-github.sh` now requires PRs to be up
+  to date and review conversations to be resolved, and pins each required
+  check to GitHub Actions. Re-run the script to apply it to an existing repo.
+- `AGENTS.md`: each hard rule says why. "How to work" keeps two habits (stay
+  in scope, don't game tests), and the `Stack:` line is gone, since agents
+  read that from the code.
+- Docs: the Claude Code sandbox, auto mode and cloud environment settings,
+  and what Project threads in the cloud don't load.
+
 ## 1.4.0 (2026-12-17)
 
 Agents can merge when you type "merge", and ship kit changes when you say

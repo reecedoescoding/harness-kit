@@ -38,6 +38,11 @@ else
   grep -q 'HARNESS:UNCONFIGURED' harness/verify.sh && warn "harness/verify.sh still has no real checks."
 fi
 
+[[ -f harness/stop-check.sh ]] || err "harness/stop-check.sh is missing: agents' stop hooks call it."
+if [[ -f REVIEW.md ]] && grep -q '\[the worst thing a bug can cause here' REVIEW.md; then
+  warn "REVIEW.md still has its placeholders: say what a serious bug means in this repo."
+fi
+
 # 3. CI wired up.
 [[ -f .github/workflows/harness.yml ]] || err ".github/workflows/harness.yml is missing: nothing runs verify.sh in CI."
 

@@ -1,11 +1,18 @@
 {%- set deny_cmds = kit_deny_commands + extra_deny_commands -%}
 {%- set protected = kit_protected_paths + extra_protected_paths -%}
+{%- macro edit_rule(p) -%}
+{{ ("Edit(./" ~ (p ~ "**" if p.endswith("/") else p) ~ ")") | tojson }}
+{%- endmacro -%}
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
     "deny": [
 {%- for c in deny_cmds %}
+      {{ ("Bash(" ~ c ~ ")") | tojson }},
       {{ ("Bash(" ~ c ~ " *)") | tojson }},
+{%- endfor %}
+{%- for p in kit_deny_edits %}
+      {{ edit_rule(p) }},
 {%- endfor %}
 {%- for r in kit_deny_reads %}
       {{ ("Read(" ~ r ~ ")") | tojson }}{% if not loop.last %},{% endif %}
@@ -16,8 +23,20 @@
       {{ ("Bash(" ~ c ~ " *)") | tojson }},
 {%- endfor %}
 {%- for p in protected %}
-      {{ ("Edit(./" ~ (p ~ "**" if p.endswith("/") else p) ~ ")") | tojson }}{% if not loop.last %},{% endif %}
+      {{ edit_rule(p) }}{% if not loop.last %},{% endif %}
 {%- endfor %}
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/on-stop.sh\""
+          }
+        ]
+      }
     ]
   }
 }

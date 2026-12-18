@@ -17,6 +17,14 @@ branch protection on `{{ default_branch }}`, required CI checks and CODEOWNERS.
 {% for c in kit_ask_commands -%}
 - `{{ c }}`
 {% endfor %}
+## Never edit
+
+These decide whether a change passes. A human or `copier update` changes
+them; an agent that edits them could make its own checks pass.
+
+{% for p in kit_deny_edits -%}
+- `{{ p }}`
+{% endfor %}
 ## Never read
 
 {% for r in kit_deny_reads -%}

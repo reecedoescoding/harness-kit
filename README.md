@@ -80,6 +80,8 @@ Files added to a repo:
 | `AGENTS.md` | Kit, with a project section | The one source of truth for every agent, under 150 lines |
 | `CLAUDE.md`, `GEMINI.md` | Kit | One-line pointers to `AGENTS.md` (only for the agents you pick) |
 | `harness/verify.sh` | **Project** | The single "is it done?" command. Agents, you and CI all run it. Copier never overwrites it |
+| `REVIEW.md` | **Project** | What a serious bug means here, for every reviewer, agent or human. Copier never overwrites it |
+| `harness/stop-check.sh` | Kit | Runs verify when an agent says it is finished; any agent's stop hook can call it |
 | `harness/README.md` | Kit | Plain-English guide for the human: the loop for any change |
 | `.agents/skills/` | Kit | Starter skills, one copy for every agent (optional) |
 | `.claude/skills` | Kit | Link to `.agents/skills` so Claude Code sees the same copy |
@@ -90,7 +92,8 @@ Files added to a repo:
 | `harness/policy/commands.md` | Kit | The deny and ask command lists, for agents without a generated file |
 | `.github/CODEOWNERS` | Kit | Owner review on protected paths |
 | `.github/workflows/harness.yml` | Kit | Calls the three reusable checks |
-| `.claude/settings.json` | Kit | Claude Code deny and ask rules |
+| `.claude/settings.json` | Kit | Claude Code deny and ask rules, and the Stop hook |
+| `.claude/hooks/on-stop.sh` | Kit | Claude Code Stop hook: calls `harness/stop-check.sh` in cloud sessions |
 | `.codex/rules/harness.rules` | Kit | Codex forbidden and prompt rules |
 | `orca.yaml`, `.worktreeinclude` | Kit | Optional Orca worktree setup |
 | `.copier-answers.yml` | Copier | Your answers and the kit version, for `copier update` |
@@ -223,6 +226,16 @@ No file can set these, so do them by hand once:
 - **Codex**: trust the repo's `.codex/` folder, or its rules do not load.
 - **Antigravity, Cursor and others**: copy `harness/policy/commands.md` into
   the agent's own deny and ask settings, and keep its sandbox on.
+- **Claude Code, on your own machine**: these live in `~/.claude/settings.json`,
+  not the repo. Turn on the sandbox (`/sandbox`; `sandbox.enabled` and
+  `failIfUnavailable` true, `allowUnsandboxedCommands` false, and a
+  `sandbox.credentials.envVars` deny entry for each token in your shell). Use
+  auto mode, and tell it which repos and hosts you trust with
+  `/auto-mode-setup`, keeping `"$defaults"`. Remove old allow rules you no
+  longer need (`/permissions`): they skip auto mode's checks.
+- **Claude Code, in the cloud**: make one environment per project with
+  Limited network access, only the hosts it needs, test values as
+  environment variables, and real API keys only as network secrets.
 
 ## What protects what
 
@@ -230,7 +243,9 @@ No file can set these, so do them by hand once:
 | --- | --- | --- |
 | Broken code merged | `verify` required check; branch protection | Rule 3 in `AGENTS.md` |
 | Push or force-push to main | Branch protection, including admins | Deny rules |
-| Agent edits CI or the harness to get green | `harness-guard` check, CODEOWNERS | Ask rules on protected paths |
+| Agent edits CI or the harness to get green | `harness-guard` check, CODEOWNERS | Deny rules on the files that decide what passes; ask rules on other protected paths |
+| Agent says "done" while checks fail | `verify` required check | Stop check sends it back (Claude Code, cloud sessions) |
+| Agent throws away uncommitted work | | Deny rules (`git reset --hard`, `git checkout --`, `git restore`, `git clean`, `git stash drop`) |
 | Secrets committed | gitleaks check; GitHub push protection | Deny reads of `.env*` and keys |
 | Destructive commands | Sandbox (agent setting); server-side protection | Deny and ask rules |
 | Instruction file bloat | `harness/lint.sh` caps always-loaded lines at 150 | |
@@ -258,7 +273,18 @@ Known limits, stated plainly:
   Claude Code will not see the skills; other agents read `.agents/skills`
   directly and are unaffected.
 - Agent deny rules match command prefixes, so `git push origin main --force`
-  slips past `git push --force`. Branch protection still blocks it.
+  slips past `git push --force`. Branch protection still blocks it. The same
+  goes for discarding work: `git checkout .` slips past `git checkout --`.
+- The stop check is wired up for Claude Code only, and only in cloud
+  sessions, because hooks run outside its sandbox. Other agents can call
+  `harness/stop-check.sh` from their own hooks (exit 0 stop, 1 send back,
+  3 give up). For every agent, the `verify` check on the PR is the real gate.
+- Claude Code Project threads in the cloud don't load the repo's
+  `.claude/settings.json`, so no deny rules or Stop hook there. `AGENTS.md`
+  still loads; CI and branch protection are what enforce.
+- Branch protection requires PRs to be up to date and review conversations
+  to be resolved. Projects set up before 1.5.0 get this by re-running
+  `bash harness/setup-github.sh`.
 
 ## Working on the kit
 

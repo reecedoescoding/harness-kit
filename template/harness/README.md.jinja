@@ -82,6 +82,18 @@ it. So:
 | harness-guard | The PR touches the harness or agent settings, or the harness is broken. Only you add the `harness-change` label, and only if you meant it. If an agent added it, take it off. |
 | gitleaks | A password or key may have been committed. Do not merge. Revoke the key, then fix. |
 
+## Two files that are yours
+
+- `harness/verify.sh` decides "done". Agents fill it in on the first task;
+  after that, change it only on purpose.
+- `REVIEW.md` tells every reviewer, agent or human, what a serious bug means
+  here. Fill in its brackets once: a few lines is enough.
+
+When an agent with a stop hook (Claude Code, in cloud sessions) says it is
+finished, `harness/stop-check.sh` runs verify first and sends it back if
+anything fails. After two failures it lets the agent stop and report
+BLOCKED, and CI checks the pull request anyway.
+
 ## Files you can ignore
 
 `harness/`, `.github/`, `.agents/`, `.claude/`, `.codex/` and

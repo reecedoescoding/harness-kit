@@ -13,6 +13,7 @@ _preserve_symlinks: true
 # Files the project owns once created. `copier update` never overwrites them.
 _skip_if_exists:
   - harness/verify.sh
+  - REVIEW.md
 
 _message_after_copy: |
   Harness added. Next steps:
@@ -20,6 +21,7 @@ _message_after_copy: |
     2. Run: bash harness/verify.sh && bash harness/lint.sh
     3. Commit, push, open a PR and check the three harness jobs run.
     4. Run: bash harness/setup-github.sh   (branch protection, label, secret scanning)
+    5. Fill in REVIEW.md: what a serious bug means in this repo.
   After a week in warn mode, run `copier update` and set checks_mode to enforce.
 
 # ---------------------------------------------------------------- questions
@@ -141,6 +143,7 @@ kit_protected_paths:
     - orca.yaml
     - .worktreeinclude
     - .copier-answers.yml
+    - REVIEW.md
 
 # Command prefixes no agent may run. Enforced again server-side by branch
 # protection; the agent rules are an early warning, not the only line.
@@ -157,6 +160,13 @@ kit_deny_commands:
     - git filter-branch
     - git filter-repo
     - git push origin {{ default_branch }}
+    # These throw away uncommitted work, which nothing can bring back.
+    - git reset --hard
+    - git checkout --
+    - git restore
+    - git stash drop
+    - git stash clear
+    - git clean
     - gh repo delete
     - gh secret
     - gh api -X DELETE
@@ -168,8 +178,6 @@ kit_ask_commands:
   type: yaml
   when: false
   default:
-    - git reset --hard
-    - git clean
     - git rebase
     - npm publish
     - docker push
@@ -179,6 +187,22 @@ kit_ask_commands:
     - gh label
     - gh pr edit
     - gh pr merge
+
+# Files that decide whether a change passes, which no agent may edit (it
+# could make its own checks pass). Claude Code only: Codex rules cover
+# commands, not files, so for other agents the guard check and CODEOWNERS
+# catch these. Humans and `copier update` still change them. harness/verify.sh
+# is not here: the first task fills it in, so it stays an ask.
+kit_deny_edits:
+  type: yaml
+  when: false
+  default:
+    - .claude/hooks/
+    - .claude/settings.json
+    - .claude/settings.local.json
+    - .codex/rules/
+    - harness/stop-check.sh
+    - harness/lint.sh
 
 # Files agents must not read (secrets). Claude Code only; other agents rely on
 # the sandbox and on secrets never being in the worktree.
